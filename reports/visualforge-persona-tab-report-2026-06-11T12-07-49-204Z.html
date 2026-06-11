@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Persona Views – Tab Validation Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f2fb; color: #1f2937; }
+    .header { padding: 36px 40px; color: #fff; background: linear-gradient(135deg, #4f46e5, #2f1f55); }
+    .header h1 { margin: 0 0 8px; font-size: 34px; }
+    .header p { margin: 0; opacity: 0.9; }
+    .summary { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 16px; padding: 24px 40px; background: #fff; box-shadow: 0 4px 20px rgba(31, 41, 55, 0.08); }
+    .summary-card { padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e5e7eb; }
+    .summary-card strong { display: block; font-size: 28px; }
+    .status-passed { color: #15803d; }
+    .status-failed { color: #b91c1c; }
+    main { max-width: 1280px; margin: 28px auto; padding: 0 24px 40px; }
+    .test-card { margin-bottom: 20px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 8px 24px rgba(31, 41, 55, 0.06); }
+    .test-card-header { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid #e5e7eb; }
+    .test-card-header h2 { margin: 0; font-size: 20px; }
+    .badge { display: inline-flex; padding: 6px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    .badge.passed { background: #16a34a; }
+    .badge.failed { background: #dc2626; }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px 22px; }
+    .meta-grid div { min-width: 0; padding: 12px; border-radius: 10px; background: #f8fafc; }
+    .meta-grid strong { display: block; margin-bottom: 4px; }
+    .meta-grid span { overflow-wrap: anywhere; color: #4b5563; }
+    .error-box, .success-box { margin: 0 22px 18px; padding: 14px 16px; border-radius: 10px; }
+    .error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .success-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    details { margin: 0 22px 22px; }
+    summary { cursor: pointer; font-weight: 700; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: #f9fafb; }
+    td:last-child { overflow-wrap: anywhere; }
+    .api-failed td { background: #fff7f7; }
+    .api-passed td { background: #fbfffb; }
+    @media (max-width: 900px) {
+      .summary, .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Persona Views – Tab Validation Report</h1>
+    <p>Click every Leadership and Staff persona tab and capture 4xx/5xx API errors + default date filter check</p>
+  </header>
+  <section class="summary">
+    <div class="summary-card"><span>Overall</span><strong class="status-failed">FAILED</strong></div>
+    <div class="summary-card"><span>Total Test Cases</span><strong>17</strong></div>
+    <div class="summary-card"><span>Passed</span><strong class="status-passed">16</strong></div>
+    <div class="summary-card"><span>Failed</span><strong class="status-failed">1</strong></div>
+    <div class="summary-card"><span>4xx/5xx APIs</span><strong class="status-failed">2</strong></div>
+  </section>
+  <main>
+      <section class="test-card failed" id="step-1">
+        <div class="test-card-header">
+          <span class="badge failed">FAILED</span>
+          <h2>TC1: TC-1 · Persona Views navigation</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>/unifiedinsights/</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:09.895Z</span></div>
+          <div><strong>API Calls:</strong><span>30 total, 2 failed</span></div>
+        </div>
+        
+          <div class="error-box">
+            <h3>Failures</h3>
+            <ul><li>GET 500 https://test.opsera.io/unifiedinsights/api/v1/hierarchy/tree</li><li>GET 500 https://test.opsera.io/unifiedinsights/api/v1/hierarchy/tree</li></ul>
+          </div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>200</td>
+            <td>1221ms</td>
+            <td>https://api.opsera-test.opsera.io/users/active-account</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>200</td>
+            <td>1255ms</td>
+            <td>https://api.opsera-test.opsera.io/users/account/summary</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>200</td>
+            <td>1999ms</td>
+            <td>https://opsera-dev.oktapreview.com/api/v1/authn</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>477ms</td>
+            <td>https://opsera-dev.oktapreview.com/oauth2/default/v1/authorize?client_id=0oaszb65ejdkdW5Y01d7&amp;code_challenge=qMF1HwXIoM2yjQ-Ovb3_Qi5k5RZWO6rFSJTYbyKPQHs&amp;code_challenge_method=S256&amp;nonce=KzAjlyyHnI2aNfcMzOk3qKeAJvnKi4VtbMEQeKcuUzUcsTrx2Wc4HwBvP4Il4TG2&amp;prompt=none&amp;redirect_uri=https%3A%2F%2Ftest.opsera.io%2Fimplicit%2Fcallback&amp;response_mode=okta_post_message&amp;response_type=code&amp;sessionToken=20111m6T4ZYLk_7dEALAAlvHIAXSv6IOns99NCYF07VnWKNq49Wge9K&amp;state=b9Vaf8Bqy3MYwATdXLn6w9yODsyWL5veaqCCx4lrA1WCFRXwHyvjpaQuHs01yulz&amp;scope=openid%20email</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>200</td>
+            <td>723ms</td>
+            <td>https://opsera-dev.oktapreview.com/oauth2/default/v1/token</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>469ms</td>
+            <td>https://opsera-dev.oktapreview.com/oauth2/default/v1/keys</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>682ms</td>
+            <td>https://opsera-dev.oktapreview.com/oauth2/default/v1/userinfo</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>200</td>
+            <td>962ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/settings/users/sync</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>723ms</td>
+            <td>https://opsera-dev.oktapreview.com/oauth2/default/v1/userinfo</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>200</td>
+            <td>259ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/settings/users/sync</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>971ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/integrations</td>
+          </tr>
+        
+          <tr class="api-failed">
+            <td>GET</td>
+            <td>500</td>
+            <td>967ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/hierarchy/tree</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1803ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/platform/overview</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1705ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?days=30</td>
+          </tr>
+        
+          <tr class="api-failed">
+            <td>GET</td>
+            <td>500</td>
+            <td>975ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/hierarchy/tree</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>204</td>
+            <td>961ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/analytics/events</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>201</td>
+            <td>986ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/audit/event</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>987ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=CFO&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1236ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/hierarchy/mapping-groups</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1526ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/mapping/group-levels</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>978ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1078ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1079ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1204ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179562349&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>989ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1221ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179562599&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1799ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1799ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>986ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>419ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-2">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC2: TC-2 · Default date filter = &quot;Last 90 days&quot; (actual: &quot;Last 90 days▾&quot;)</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:09.915Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-3">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC3: TC-3 · &quot;Leadership 6&quot; tier is selected by default</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:09.923Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-4">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC4: TC-4 · Leadership › CFO</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:17.016Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-5">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC5: TC-4 · Leadership › CTO</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CTO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:24.114Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1762ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=CTO&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>256ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>959ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>962ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>980ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179578844&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>971ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-6">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC6: TC-4 · Leadership › CPO</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CTO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CPO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:31.189Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1057ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=CPO&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>258ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>952ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>972ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179585215&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>973ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>965ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-7">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC7: TC-4 · Leadership › VP of Engineering</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CPO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=VP+of+Engineering</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:38.279Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1187ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=VP+of+Engineering&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>258ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>957ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>969ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1204ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179592436&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>257ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-8">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC8: TC-4 · Leadership › CISO</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=VP+of+Engineering</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CISO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:45.382Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1385ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=CISO&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>255ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>263ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>962ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1217ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179599723&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>960ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-9">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC9: TC-4 · Leadership › Leadership</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CISO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Leadership</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:52.468Z</span></div>
+          <div><strong>API Calls:</strong><span>7 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1451ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>987ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/workItems/contributors</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>966ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>975ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>977ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1214ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179607873&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>255ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-10">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC10: TC-5 · Switch to &quot;Staff 7&quot; tier</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Leadership</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Scrum+Master</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:06:59.581Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>2337ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=Scrum+Master&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>961ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>961ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>962ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1212ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179614862&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>255ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-11">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC11: TC-6 · Staff › Scrum Master</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Scrum+Master</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Scrum+Master</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:07:06.679Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-12">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC12: TC-6 · Staff › Product Owner</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Scrum+Master</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Product+Owner</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:07:13.756Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1993ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=Product+Owner&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>955ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>967ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>974ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1206ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179628718&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>260ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-13">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC13: TC-6 · Staff › Product Managers</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Product+Owner</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Product+Managers</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:07:20.862Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>965ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/workItems/contributors</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>503ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179634777&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>958ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>961ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>966ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>257ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-14">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC14: TC-6 · Staff › Service Owners</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Product+Managers</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Service+Owners</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:07:27.931Z</span></div>
+          <div><strong>API Calls:</strong><span>7 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>961ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1017ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/workItems/contributors</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>501ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179642887&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>957ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>967ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>975ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>263ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-15">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC15: TC-6 · Staff › Engineering Manager</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Service+Owners</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Engineering+Manager</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:07:35.007Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>2278ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=Engineering+Manager&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>509ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179650254&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>959ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1055ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1059ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>959ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-16">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC16: TC-6 · Staff › Platform Administrator</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Engineering+Manager</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Platform+Administrator</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:07:42.104Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>262ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=Platform+Administrator&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>257ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>955ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1005ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1274ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179655323&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>955ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-17">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC17: TC-6 · Staff › Developer</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Platform+Administrator</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=Developer</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:07:49.204Z</span></div>
+          <div><strong>API Calls:</strong><span>6 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1779ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=Developer&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>505ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781179663938&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>954ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>958ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>960ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>960ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    </main>
+</body>
+</html>

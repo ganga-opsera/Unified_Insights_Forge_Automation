@@ -1,0 +1,36 @@
+{
+  "name": "insights-visual-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright automation tests for Opsera VisualForge.",
+  "scripts": {
+    "test": "playwright test",
+    "test:uat": "VISUAL_FORGE_ENV=uat playwright test",
+    "test:prod": "VISUAL_FORGE_ENV=prod playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:login": "playwright test tests/visualforge-login.spec.ts",
+    "test:login:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-login.spec.ts",
+    "test:login:prod": "VISUAL_FORGE_ENV=prod playwright test tests/visualforge-login.spec.ts",
+    "test:login-page-ui": "playwright test tests/visualforge-login-page-ui.spec.ts",
+    "test:login-page-ui:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-login-page-ui.spec.ts",
+    "test:side-nav": "playwright test tests/visualforge-side-navigation.spec.ts",
+    "test:side-nav:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-side-navigation.spec.ts",
+    "test:side-nav:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-side-navigation.spec.ts",
+    "test:side-nav:prod": "VISUAL_FORGE_ENV=prod playwright test tests/visualforge-side-navigation.spec.ts",
+    "test:rbac": "playwright test tests/visualforge-rbac-login.spec.ts",
+    "test:rbac:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-rbac-login.spec.ts",
+    "test:rbac:prod": "VISUAL_FORGE_ENV=prod playwright test tests/visualforge-rbac-login.spec.ts",
+    "test:persona-tabs": "playwright test tests/visualforge-persona-view-tab-validation.spec.ts",
+    "test:persona-tabs:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-persona-view-tab-validation.spec.ts",
+    "test:persona-tabs:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-persona-view-tab-validation.spec.ts",
+    "test:persona-date-filter": "playwright test tests/visualforge-persona-view-date-filter.spec.ts",
+    "test:persona-date-filter:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-persona-view-date-filter.spec.ts",
+    "test:persona-date-filter:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-persona-view-date-filter.spec.ts",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "dotenv": "^17.4.2"
+  }
+}

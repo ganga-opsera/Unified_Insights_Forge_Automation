@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VisualForge Side Navigation Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f2fb; color: #1f2937; }
+    .header { padding: 36px 40px; color: #fff; background: linear-gradient(135deg, #4f46e5, #2f1f55); }
+    .header h1 { margin: 0 0 8px; font-size: 34px; }
+    .header p { margin: 0; opacity: 0.9; }
+    .summary { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 16px; padding: 24px 40px; background: #fff; box-shadow: 0 4px 20px rgba(31, 41, 55, 0.08); }
+    .summary-card { padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e5e7eb; }
+    .summary-card strong { display: block; font-size: 28px; }
+    .status-passed { color: #15803d; }
+    .status-failed { color: #b91c1c; }
+    main { max-width: 1280px; margin: 28px auto; padding: 0 24px 40px; }
+    .test-card { margin-bottom: 20px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 8px 24px rgba(31, 41, 55, 0.06); }
+    .test-card-header { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid #e5e7eb; }
+    .test-card-header h2 { margin: 0; font-size: 20px; }
+    .badge { display: inline-flex; padding: 6px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    .badge.passed { background: #16a34a; }
+    .badge.failed { background: #dc2626; }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px 22px; }
+    .meta-grid div { min-width: 0; padding: 12px; border-radius: 10px; background: #f8fafc; }
+    .meta-grid strong { display: block; margin-bottom: 4px; }
+    .meta-grid span { overflow-wrap: anywhere; color: #4b5563; }
+    .error-box, .success-box { margin: 0 22px 18px; padding: 14px 16px; border-radius: 10px; }
+    .error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .success-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    details { margin: 0 22px 22px; }
+    summary { cursor: pointer; font-weight: 700; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: #f9fafb; }
+    td:last-child { overflow-wrap: anywhere; }
+    .api-failed td { background: #fff7f7; }
+    .api-passed td { background: #fbfffb; }
+    @media (max-width: 900px) {
+      .summary, .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>VisualForge Side Navigation Report</h1>
+    <p>Left panel navigation response validation after login</p>
+  </header>
+  <section class="summary">
+    <div class="summary-card"><span>Overall</span><strong class="status-passed">PASSED</strong></div>
+    <div class="summary-card"><span>Total Test Cases</span><strong>11</strong></div>
+    <div class="summary-card"><span>Passed</span><strong class="status-passed">11</strong></div>
+    <div class="summary-card"><span>Failed</span><strong class="status-failed">0</strong></div>
+    <div class="summary-card"><span>4xx/5xx APIs</span><strong class="status-passed">0</strong></div>
+  </section>
+  <main>
+      <section class="test-card passed" id="step-1">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC1: Landing page load time (20343ms)</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>/unifiedinsights/</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/get-started</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:30:14.922Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-2">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC2: Overview</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/get-started</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/get-started</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:30:28.986Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-3">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC3: Dashboards</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/get-started</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/get-started</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:30:36.102Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-4">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC4: Persona Views</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/get-started</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:30:44.930Z</span></div>
+          <div><strong>API Calls:</strong><span>10 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1020ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/mapping/group-levels</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>201</td>
+            <td>1028ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/audit/event</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>204</td>
+            <td>1031ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/analytics/events</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1068ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/hierarchy/mapping-groups</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>3515ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/me?persona=CFO&amp;days=90</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>982ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/sprint-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>983ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/leadership</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>990ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1091ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/dora?_t=1781163040110&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>973ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/dashboards/metrics/history?metrics=platform_reliability%2Coperational_health%2Ccapitalization_rate%2Ctech_debt_index%2Csecurity_compliance%2Ccompliance_score%2Cai_code_coverage%2Cpipeline_automation%2Cgolden_path_adoption%2Cshared_runners_utilization%2Ccost_per_deploy%2Ccloud_spend%2Cinnovation_index%2Cplatform_nps%2Coverall_utilization%2Corg_security_posture%2Cpipeline_success_rate%2Cstories_blocked%2Cwip_violations%2Ccritical_cves_open%2Csecret_violations%2Cpipelines_without_gate&amp;days=90</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-5">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC5: Concept Views</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?concept=compute-velocity</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:30:52.009Z</span></div>
+          <div><strong>API Calls:</strong><span>8 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>263ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/user-preferences/saved-views</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>201</td>
+            <td>967ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/audit/event</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>966ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/integrations</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>204</td>
+            <td>982ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/analytics/events</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>984ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/user-preferences/saved-filters/compute-velocity</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1906ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/integrations</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>2257ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/compute-velocity?startDate=2025-12-13&amp;endDate=2026-03-12</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>3174ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/compute-velocity?startDate=2026-03-13&amp;endDate=2026-06-10&amp;includeDetails=true</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-6">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC6: Mapping Studio</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?concept=compute-velocity</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/onboarding</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:30:59.131Z</span></div>
+          <div><strong>API Calls:</strong><span>4 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1003ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/hierarchy/mapping-groups</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>1022ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/integrations</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>983ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/mapping/groups/levels?limit=100</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>985ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/mapping/group-levels</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-7">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC7: Ask HummingBird AI</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/onboarding</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/ask</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:31:06.207Z</span></div>
+          <div><strong>API Calls:</strong><span>2 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>954ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/personas</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>978ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/chat/threads</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-8">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC8: Utilities</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/ask</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/usage-metrics</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:31:13.283Z</span></div>
+          <div><strong>API Calls:</strong><span>2 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>POST</td>
+            <td>204</td>
+            <td>980ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/analytics/events</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>2159ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/usage-metrics/summary</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-9">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC9: Admin Space</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/usage-metrics</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/admin/etl</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:31:20.423Z</span></div>
+          <div><strong>API Calls:</strong><span>2 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>982ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/etl/status?_t=1781163073362</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>985ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/hierarchy/migrations/mappings/status</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-10">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC10: Documentation expand</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/admin/etl</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/admin/etl</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:31:27.524Z</span></div>
+          <div><strong>API Calls:</strong><span>2 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody>
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>979ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/databricks/etl/status?_t=1781163083362</td>
+          </tr>
+        
+          <tr class="api-passed">
+            <td>GET</td>
+            <td>200</td>
+            <td>991ms</td>
+            <td>https://test.opsera.io/unifiedinsights/api/v1/hierarchy/migrations/mappings/status</td>
+          </tr>
+        </tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-11">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC11: Documentation link</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>https://test.opsera.io/unifiedinsights/app/admin/etl</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/docs/getting-started</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T07:31:34.621Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    </main>
+</body>
+</html>

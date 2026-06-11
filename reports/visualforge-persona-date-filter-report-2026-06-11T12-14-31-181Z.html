@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Persona Views – Date Filter Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f4f2fb; color: #1f2937; }
+    .header { padding: 36px 40px; color: #fff; background: linear-gradient(135deg, #4f46e5, #2f1f55); }
+    .header h1 { margin: 0 0 8px; font-size: 34px; }
+    .header p { margin: 0; opacity: 0.9; }
+    .summary { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 16px; padding: 24px 40px; background: #fff; box-shadow: 0 4px 20px rgba(31, 41, 55, 0.08); }
+    .summary-card { padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e5e7eb; }
+    .summary-card strong { display: block; font-size: 28px; }
+    .status-passed { color: #15803d; }
+    .status-failed { color: #b91c1c; }
+    main { max-width: 1280px; margin: 28px auto; padding: 0 24px 40px; }
+    .test-card { margin-bottom: 20px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 8px 24px rgba(31, 41, 55, 0.06); }
+    .test-card-header { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid #e5e7eb; }
+    .test-card-header h2 { margin: 0; font-size: 20px; }
+    .badge { display: inline-flex; padding: 6px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    .badge.passed { background: #16a34a; }
+    .badge.failed { background: #dc2626; }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px 22px; }
+    .meta-grid div { min-width: 0; padding: 12px; border-radius: 10px; background: #f8fafc; }
+    .meta-grid strong { display: block; margin-bottom: 4px; }
+    .meta-grid span { overflow-wrap: anywhere; color: #4b5563; }
+    .error-box, .success-box { margin: 0 22px 18px; padding: 14px 16px; border-radius: 10px; }
+    .error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .success-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    details { margin: 0 22px 22px; }
+    summary { cursor: pointer; font-weight: 700; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { background: #f9fafb; }
+    td:last-child { overflow-wrap: anywhere; }
+    .api-failed td { background: #fff7f7; }
+    .api-passed td { background: #fbfffb; }
+    @media (max-width: 900px) {
+      .summary, .meta-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>Persona Views – Date Filter Report</h1>
+    <p>Validate default 90-day filter, n-1 end date in UI and API, and filter-change behaviour</p>
+  </header>
+  <section class="summary">
+    <div class="summary-card"><span>Overall</span><strong class="status-failed">FAILED</strong></div>
+    <div class="summary-card"><span>Total Test Cases</span><strong>4</strong></div>
+    <div class="summary-card"><span>Passed</span><strong class="status-passed">3</strong></div>
+    <div class="summary-card"><span>Failed</span><strong class="status-failed">1</strong></div>
+    <div class="summary-card"><span>4xx/5xx APIs</span><strong class="status-passed">0</strong></div>
+  </section>
+  <main>
+      <section class="test-card passed" id="step-1">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC1: Selected &quot;Last 30 days&quot; from dropdown</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>N/A</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:14:31.166Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="success-box">No 4xx or 5xx responses captured for this step.</div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-2">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC2: Dropdown label updated to &quot;Last 30 days&quot;</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>N/A</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:14:31.175Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="error-box">
+            <h3>Failures</h3>
+            <ul><li>Button text: &quot;Last 30 days▾&quot;</li></ul>
+          </div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card passed" id="step-3">
+        <div class="test-card-header">
+          <span class="badge passed">PASSED</span>
+          <h2>TC3: Chip shows correct Last 30 days range (end=n-1, start=n-30)</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>N/A</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:14:31.181Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="error-box">
+            <h3>Failures</h3>
+            <ul><li>Chip text: &quot;May 12, 2026 – Jun 10, 2026&quot;</li><li>End date extracted: &quot;Jun 10, 2026&quot; | Expected n-1: 2026-06-10</li><li>Start date extracted: &quot;May 12, 2026&quot; | Expected n-30: 2026-05-12</li><li>✓ End date = n-1 (2026-06-10)</li><li>✓ Start date = n-30 (2026-05-12)</li></ul>
+          </div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    
+      <section class="test-card failed" id="step-4">
+        <div class="test-card-header">
+          <span class="badge failed">FAILED</span>
+          <h2>TC4: API params updated for Last 30 days</h2>
+        </div>
+        <div class="meta-grid">
+          <div><strong>Start URL:</strong><span>N/A</span></div>
+          <div><strong>End URL:</strong><span>https://test.opsera.io/unifiedinsights/app/dashboard?persona=CFO</span></div>
+          <div><strong>Timestamp:</strong><span>2026-06-11T12:14:31.181Z</span></div>
+          <div><strong>API Calls:</strong><span>0 total, 0 failed</span></div>
+        </div>
+        
+          <div class="error-box">
+            <h3>Failures</h3>
+            <ul><li>API end date is today (2026-06-11), expected n-1 (2026-06-10) — URL: /unifiedinsights/api/v1/databricks/dora?_t=1781180058715&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</li><li>API end date is today (2026-06-11), expected n-1 (2026-06-10) — URL: /unifiedinsights/api/v1/databricks/dora?_t=1781180058944&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</li><li>API end date is today (2026-06-11), expected n-1 (2026-06-10) — URL: /unifiedinsights/api/v1/databricks/dora?_t=1781180065280&amp;fromDate=2026-05-12&amp;toDate=2026-06-11</li><li>API calls with date params after filter change: 6</li><li>→ /unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</li><li>   start = 2026-03-13 (expected ≈ 2026-05-12)</li><li>→ /unifiedinsights/api/v1/databricks/dora?_t=1781180058715&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</li><li>   start = 2026-03-13 (expected ≈ 2026-05-12)</li><li>   end   = 2026-06-11 (expected 2026-06-10)</li><li>→ /unifiedinsights/api/v1/databricks/devex?fromDate=2026-03-13</li><li>   start = 2026-03-13 (expected ≈ 2026-05-12)</li><li>→ /unifiedinsights/api/v1/databricks/dora?_t=1781180058944&amp;fromDate=2026-03-13&amp;toDate=2026-06-11</li><li>   start = 2026-03-13 (expected ≈ 2026-05-12)</li><li>   end   = 2026-06-11 (expected 2026-06-10)</li><li>→ /unifiedinsights/api/v1/databricks/devex?fromDate=2026-05-12</li><li>   start = 2026-05-12 (expected ≈ 2026-05-12)</li><li>→ /unifiedinsights/api/v1/databricks/dora?_t=1781180065280&amp;fromDate=2026-05-12&amp;toDate=2026-06-11</li><li>   start = 2026-05-12 (expected ≈ 2026-05-12)</li><li>   end   = 2026-06-11 (expected 2026-06-10)</li></ul>
+          </div>
+        
+        <details>
+          <summary>API Calls</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>URL</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="4">No API calls captured for this step.</td></tr></tbody>
+          </table>
+        </details>
+      </section>
+    </main>
+</body>
+</html>
