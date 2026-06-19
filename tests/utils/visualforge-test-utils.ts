@@ -261,11 +261,38 @@ export function writeVisualForgeRbacLoginReport(entries: VisualForgeNavigationRe
   return reportPath;
 }
 
+export function writeVisualForgeConceptTabReport(entries: VisualForgeNavigationReportEntry[]) {
+  const reportPath = buildVisualForgeReportPath('visualforge-concept-tab-report');
+  fs.writeFileSync(reportPath, generateVisualForgeNavigationReport(entries, {
+    title: 'Concept Views – Tab Validation Report',
+    subtitle: 'Click every Inner Loop and Outer Loop concept tab + Tokenomics sub-tabs and capture 4xx/5xx API errors'
+  }), 'utf8');
+  return reportPath;
+}
+
+export function writeVisualForgeConceptDateFilterReport(entries: VisualForgeNavigationReportEntry[]) {
+  const reportPath = buildVisualForgeReportPath('visualforge-concept-date-filter-report');
+  fs.writeFileSync(reportPath, generateVisualForgeNavigationReport(entries, {
+    title: 'Concept Views – Date Filter Report',
+    subtitle: 'Validate default 90-day filter, n-1 end date in UI and API, and filter-change behaviour'
+  }), 'utf8');
+  return reportPath;
+}
+
 export function writeVisualForgePersonaTabReport(entries: VisualForgeNavigationReportEntry[]) {
   const reportPath = buildVisualForgeReportPath('visualforge-persona-tab-report');
   fs.writeFileSync(reportPath, generateVisualForgeNavigationReport(entries, {
     title: 'Persona Views – Tab Validation Report',
     subtitle: 'Click every Leadership and Staff persona tab and capture 4xx/5xx API errors + default date filter check'
+  }), 'utf8');
+  return reportPath;
+}
+
+export function writeVisualForgeMappingStudioReport(entries: VisualForgeNavigationReportEntry[]) {
+  const reportPath = buildVisualForgeReportPath('visualforge-mapping-studio-report');
+  fs.writeFileSync(reportPath, generateVisualForgeNavigationReport(entries, {
+    title: 'Mapping Studio – Group Creation Report',
+    subtitle: 'Navigate to Mapping Studio, create a manual hierarchy group, save and verify API responses'
   }), 'utf8');
   return reportPath;
 }

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   buildVisualForgeEntryUrl,
-  resolveVisualForgeEnvConfig
+  resolveTestUser
 } from './utils/visualforge-env';
 import {
   setupVisualForgeApiMonitoring,
@@ -12,7 +12,8 @@ import {
   type VisualForgeNavigationReportEntry
 } from './utils/visualforge-test-utils';
 
-const { email, password } = resolveVisualForgeEnvConfig();
+// Suite index 1 → picks the secondary user (manideep)
+const user = resolveTestUser(1);
 
 type HttpFailure = {
   label: string;
@@ -21,8 +22,8 @@ type HttpFailure = {
   url: string;
 };
 
-async function loginToVisualForge(page: Page) {
-  test.skip(!email || !password, 'Set VISUAL_FORGE_EMAIL and VISUAL_FORGE_PASSWORD to run navigation test');
+async function loginToVisualForge(page: Page, email: string, password: string) {
+  test.skip(!email || !password, 'Set VISUAL_FORGE credentials to run navigation test');
 
   await page.goto(buildVisualForgeEntryUrl());
   await waitForVisualForgePageLoad(page);
@@ -90,7 +91,7 @@ function formatFailures(failures: HttpFailure[]) {
     .join('\n');
 }
 
-test.describe('VisualForge side navigation', () => {
+test.describe(`VisualForge side navigation › ${user.label}`, () => {
   test('does not produce 4xx or 5xx responses while clicking left panel links', async ({ page }) => {
     test.setTimeout(180_000);
 
@@ -101,7 +102,7 @@ test.describe('VisualForge side navigation', () => {
 
     setupVisualForgeApiMonitoring(page, apiCalls, currentContext);
 
-    const landingLoadTimeMs = await loginToVisualForge(page);
+    const landingLoadTimeMs = await loginToVisualForge(page, user.email, user.password);
     console.log(`Landing page load time after login: ${landingLoadTimeMs}ms`);
 
     reportEntries.push({

@@ -16,6 +16,15 @@ export type RbacCredential = {
 };
 
 const RBAC_DEFAULTS: Record<VisualForgeEnvironment, RbacCredential[]> = {
+  // test env reuses UAT RBAC accounts — override via VISUAL_FORGE_RBAC_TEST_* env vars if needed
+  test: [
+    { role: 'site-admin',       label: 'Site Admin',       email: 'qaadmin_uat@opsera.us',           password: 'DevOpsAdmin@2026' },
+    { role: 'user',             label: 'User',             email: 'qauser_uat@opsera.us',             password: 'DevOpsUser@2026' },
+    { role: 'security-manager', label: 'Security Manager', email: 'qasecuritymanager_uat@opsera.us',  password: 'DevOpsSecurity@2026' },
+    { role: 'auditor',          label: 'Auditor',          email: 'qaauditor_uat@opsera.us',          password: 'DevOpsAuditor@2026' },
+    { role: 'guest',            label: 'Guest',            email: 'qaguest_uat@opsera.us',            password: 'DevOpsGuest@2026' },
+    { role: 'power-user',       label: 'Power User',       email: 'qapoweruser_uat@opsera.us',        password: 'DevOpsPower@2026' }
+  ],
   uat: [
     {
       role: 'site-admin',

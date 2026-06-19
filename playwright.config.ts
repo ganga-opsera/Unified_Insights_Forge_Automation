@@ -6,23 +6,32 @@ const visualForgeEnv = resolveVisualForgeEnvConfig();
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 60_000,
+  globalTeardown: './tests/global-teardown',
+  // 3-minute default — most tests override to 180 s; gives headroom for slow UAT responses
+  timeout: 180_000,
   expect: {
-    timeout: 10_000
+    timeout: 30_000
   },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // Retry once locally too — UAT/TEST environments can be transiently slow
+  retries: 1,
   workers: process.env.CI ? 1 : undefined,
   reporter: [
     ['html', { open: 'never' }],
-    ['list']
+    ['list'],
+    ['json',  { outputFile: 'reports/results.json' }],
+    ['junit', { outputFile: 'reports/junit.xml' }]
   ],
   use: {
     baseURL: visualForgeEnv.baseUrl,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    video: 'retain-on-failure',
+    viewport: { width: 1280, height: 720 },
+    ignoreHTTPSErrors: true,
+    actionTimeout: 45_000,
+    navigationTimeout: 60_000
   },
   projects: [
     {

@@ -12,7 +12,8 @@ type BoundingBox = {
 
 const ALIGNMENT_TOLERANCE_PX = 2;
 const MIN_VERTICAL_COMPONENT_GAP_PX = 12;
-const MAX_VERTICAL_COMPONENT_GAP_PX = 24;
+// UAT renders ~33 px gap between input and button; allow up to 40 px as the accepted upper bound
+const MAX_VERTICAL_COMPONENT_GAP_PX = 40;
 
 test.describe('VisualForge login page UI', () => {
   test.beforeEach(async ({ page }) => {

@@ -5,7 +5,7 @@
   "description": "Playwright automation tests for Opsera VisualForge.",
   "scripts": {
     "test": "playwright test",
-    "test:uat": "VISUAL_FORGE_ENV=uat playwright test",
+    "test:uat": "VISUAL_FORGE_ENV=uat playwright test --workers=3",
     "test:prod": "VISUAL_FORGE_ENV=prod playwright test",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
@@ -27,7 +27,21 @@
     "test:persona-date-filter": "playwright test tests/visualforge-persona-view-date-filter.spec.ts",
     "test:persona-date-filter:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-persona-view-date-filter.spec.ts",
     "test:persona-date-filter:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-persona-view-date-filter.spec.ts",
-    "report": "playwright show-report"
+    "test:concept-tabs": "playwright test tests/visualforge-concept-view-tab-validation.spec.ts",
+    "test:concept-tabs:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-concept-view-tab-validation.spec.ts",
+    "test:concept-tabs:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-concept-view-tab-validation.spec.ts",
+    "test:concept-innerloop-tokenomics-date-filter": "playwright test tests/visualforge-concept-view-innerloop-tokenomics-date-filter.spec.ts",
+    "test:concept-innerloop-tokenomics-date-filter:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-concept-view-innerloop-tokenomics-date-filter.spec.ts",
+    "test:concept-innerloop-tokenomics-date-filter:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-concept-view-innerloop-tokenomics-date-filter.spec.ts",
+    "test:concept-outerloop-dvi-date-filter": "playwright test tests/visualforge-concept-view-outerloop-dvi-date-filter.spec.ts",
+    "test:concept-outerloop-dvi-date-filter:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-concept-view-outerloop-dvi-date-filter.spec.ts",
+    "test:concept-outerloop-dvi-date-filter:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-concept-view-outerloop-dvi-date-filter.spec.ts",
+    "test:mapping-creation": "playwright test tests/visualforge-mapping-studio-creation.spec.ts",
+    "test:mapping-creation:test": "VISUAL_FORGE_ENV=test playwright test tests/visualforge-mapping-studio-creation.spec.ts",
+    "test:mapping-creation:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-mapping-studio-creation.spec.ts",
+    "test:mapping-creation:prod": "VISUAL_FORGE_ENV=prod playwright test tests/visualforge-mapping-studio-creation.spec.ts",
+    "report": "playwright show-report",
+    "slack-notify": "npx ts-node -e \"require('./tests/global-teardown').default().then(() => process.exit(0))\""
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",
