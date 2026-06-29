@@ -1,11 +1,11 @@
 import 'dotenv/config';
-import * as fs from 'fs';
+import * as fs   from 'fs';
 import * as https from 'https';
-import * as path from 'path';
+import * as path  from 'path';
 
 const WEBHOOK_URL = process.env.SLACK_INSIGHTS_WEBHOOK ?? '';
 
-// ── Slack HTTP helper ─────────────────────────────────────────────────────────
+// ── Slack webhook helper ──────────────────────────────────────────────────────
 
 function postToSlack(webhookUrl: string, payload: object): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -39,40 +39,119 @@ function postToSlack(webhookUrl: string, payload: object): Promise<void> {
   });
 }
 
-// ── Results JSON types (Playwright JSON reporter shape) ───────────────────────
+// ── Extract summary from a generated HTML report ─────────────────────────────
+// Parses the summary cards and failed-step error boxes from our standard report
+// format so we can post the content inline to Slack instead of uploading the file.
 
-interface SpecResult { title: string; ok: boolean; }
-interface Suite { title: string; specs?: SpecResult[]; suites?: Suite[]; }
-interface JsonResults {
-  stats: {
-    startTime: string;
-    duration: number;
-    expected: number;
-    unexpected: number;
-    skipped: number;
-    flaky: number;
-  };
-  suites: Suite[];
+interface ReportSummary {
+  title:      string;
+  overall:    'PASSED' | 'FAILED' | 'UNKNOWN';
+  total:      number;
+  passed:     number;
+  failed:     number;
+  apiErrors:  number;
+  failedSteps: { step: string; errors: string[] }[];
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+function extractReportSummary(htmlPath: string): ReportSummary | null {
+  try {
+    const html = fs.readFileSync(htmlPath, 'utf8');
 
-function collectTests(suites: Suite[], ancestors: string[] = []): { name: string; ok: boolean }[] {
-  const results: { name: string; ok: boolean }[] = [];
-  for (const suite of suites) {
-    const crumbs = [...ancestors, suite.title].filter(Boolean);
-    for (const spec of suite.specs ?? []) {
-      results.push({ name: [...crumbs, spec.title].filter(Boolean).join(' › '), ok: spec.ok });
+    const titleMatch   = html.match(/<title>([^<]+)<\/title>/);
+    const title        = titleMatch ? titleMatch[1] : path.basename(htmlPath);
+
+    // Overall status — look for the first status-passed or status-failed strong
+    const overallMatch = html.match(/<strong class="status-(passed|failed)">/);
+    const overall      = overallMatch
+      ? (overallMatch[1] === 'passed' ? 'PASSED' : 'FAILED')
+      : 'UNKNOWN';
+
+    // Summary card numbers
+    const pick = (label: string) => {
+      const re = new RegExp(`<span>${label}<\\/span><strong[^>]*>(\\d+)<\\/strong>`);
+      return parseInt(html.match(re)?.[1] ?? '0', 10);
+    };
+
+    const total     = pick('Total Test Cases');
+    const passed    = pick('Passed');
+    const failed    = pick('Failed');
+    const apiErrors = pick('4xx\\/5xx APIs');
+
+    // Failed test steps — extract step title + error list items
+    const failedSteps: { step: string; errors: string[] }[] = [];
+    const sectionRe = /<section class="test-card failed"[^>]*>([\s\S]*?)<\/section>/g;
+    let   sectionM;
+
+    while ((sectionM = sectionRe.exec(html)) !== null) {
+      const sect     = sectionM[1];
+      const stepM    = sect.match(/<h2>([^<]+)<\/h2>/);
+      const stepName = stepM ? stepM[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim() : '?';
+
+      const errors: string[] = [];
+      const errorBoxM = sect.match(/<div class="error-box">([\s\S]*?)<\/div>/);
+      if (errorBoxM) {
+        const liRe = /<li>([\s\S]*?)<\/li>/g;
+        let liM;
+        while ((liM = liRe.exec(errorBoxM[1])) !== null) {
+          // Strip inner HTML tags and decode basic entities
+          const text = liM[1]
+            .replace(/<[^>]+>/g, '')
+            .replace(/&quot;/g, '"')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .trim();
+          if (text) errors.push(text.slice(0, 200));
+        }
+      }
+
+      failedSteps.push({ step: stepName, errors });
     }
-    if (suite.suites) results.push(...collectTests(suite.suites, crumbs));
+
+    return { title, overall: overall as ReportSummary['overall'], total, passed, failed, apiErrors, failedSteps };
+  } catch {
+    return null;
   }
-  return results;
 }
 
-function formatDuration(ms: number): string {
-  const s = Math.floor(ms / 1000);
-  const m = Math.floor(s / 60);
-  return m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
+// ── Format one report summary as a Slack text block ──────────────────────────
+
+function formatReportBlock(s: ReportSummary, fileName: string): string {
+  const icon = s.overall === 'PASSED' ? '✅' : s.overall === 'FAILED' ? '❌' : '⚠️';
+  let block = `${icon} *${s.title}*\n`;
+  block += `• Total: *${s.total}* | Passed: *${s.passed}* | Failed: *${s.failed}*`;
+  if (s.apiErrors > 0) block += ` | API Errors: *${s.apiErrors}*`;
+  block += '\n';
+
+  if (s.failedSteps.length > 0) {
+    block += `\n🔴 *Failed steps (${s.failedSteps.length}):*\n`;
+    const shown = s.failedSteps.slice(0, 8);
+    for (const step of shown) {
+      block += `  • \`${step.step}\`\n`;
+      for (const err of step.errors.slice(0, 2)) {
+        block += `    › ${err.slice(0, 180)}\n`;
+      }
+    }
+    if (s.failedSteps.length > 8) {
+      block += `  _…and ${s.failedSteps.length - 8} more failed steps_\n`;
+    }
+  }
+
+  return block;
+}
+
+// ── Find the latest HTML reports generated today ──────────────────────────────
+
+function findLatestReports(reportsDir: string, patterns: string[]): string[] {
+  if (!fs.existsSync(reportsDir)) return [];
+  const today    = new Date().toISOString().slice(0, 10);
+  const allFiles = fs.readdirSync(reportsDir).filter(f => f.endsWith('.html') && f.includes(today));
+  const files: string[] = [];
+  for (const pattern of patterns) {
+    const matches = allFiles.filter(f => f.includes(pattern)).sort().reverse();
+    if (matches.length > 0) files.push(path.join(reportsDir, matches[0]));
+  }
+  return files;
 }
 
 // ── Global teardown entry point ───────────────────────────────────────────────
@@ -83,77 +162,53 @@ export default async function globalTeardown(): Promise<void> {
     return;
   }
 
-  const resultsPath = path.resolve(__dirname, '../reports/results.json');
-  if (!fs.existsSync(resultsPath)) {
-    console.log('Slack: reports/results.json not found — skipping notification');
+  const env        = (process.env.VISUAL_FORGE_ENV ?? 'test').toUpperCase();
+  const reportsDir = path.resolve(__dirname, '../reports');
+
+  // ── Per-report inline summaries ───────────────────────────────────────────
+  // Extract key data from each HTML report generated today and post it as a
+  // follow-up message.  No file upload needed — everything goes via webhook.
+
+  const reportPatterns = [
+    'visualforge-etl-validation-report',
+    'visualforge-mapping-studio-report',
+    'visualforge-persona-tab-report',
+    'visualforge-concept-tab-report',
+    'visualforge-side-navigation-report',
+    'visualforge-login-report',
+    'test-summary-',
+    'defect-summary-',
+  ];
+
+  const reportFiles = findLatestReports(reportsDir, reportPatterns);
+
+  if (reportFiles.length === 0) {
+    console.log('Slack: no HTML reports found for today — skipping report summaries');
     return;
   }
 
-  let results: JsonResults;
-  try {
-    results = JSON.parse(fs.readFileSync(resultsPath, 'utf8')) as JsonResults;
-  } catch {
-    console.log('Slack: could not parse reports/results.json — skipping notification');
-    return;
+  // Build one combined message with all report summaries
+  let reportText = `📋 *Test Report Summaries — ${env}*\n${'─'.repeat(40)}\n`;
+
+  for (const filePath of reportFiles) {
+    const summary = extractReportSummary(filePath);
+    if (!summary) continue;
+    reportText += '\n' + formatReportBlock(summary, path.basename(filePath)) + '\n';
   }
 
-  const { stats, suites } = results;
-  const env      = (process.env.VISUAL_FORGE_ENV ?? 'test').toUpperCase();
-  const total    = stats.expected + stats.unexpected + stats.skipped;
-  const passed   = stats.expected;
-  const failed   = stats.unexpected;
-  const skipped  = stats.skipped;
-  const flaky    = stats.flaky;
-  const duration = formatDuration(stats.duration);
-  const allGood  = failed === 0;
-
-  const allTests    = collectTests(suites);
-  const passedTests = allTests.filter(t =>  t.ok).map(t => t.name);
-  const failedTests = allTests.filter(t => !t.ok).map(t => t.name);
-  const timestamp   = new Date().toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    hour12: false,
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit'
-  });
-
-  // ── Build Slack message ─────────────────────────────────────────────────────
-  let text = `${allGood ? '✅' : '❌'} *Unified Insights Forge — ${env}*\n`;
-  text += `*Result:* ${allGood ? 'All tests passed' : `${failed} test(s) failed`}\n\n`;
-
-  text += `📊 *Summary*\n`;
-  text += `• Total: *${total}*  |  Passed: *${passed}*  |  Failed: *${failed}*`;
-  if (skipped) text += `  |  Skipped: *${skipped}*`;
-  if (flaky)   text += `  |  Flaky: *${flaky}*`;
-  text += `\n• Duration: *${duration}*\n`;
-
-  if (passedTests.length > 0) {
-    text += `\n✅ *Passed Tests (${passedTests.length}):*\n`;
-    passedTests.slice(0, 20).forEach(t => { text += `• ${t}\n`; });
-    if (passedTests.length > 20)
-      text += `• _…and ${passedTests.length - 20} more_\n`;
+  // Slack text blocks are capped at ~4000 chars; trim if needed
+  if (reportText.length > 3800) {
+    reportText = reportText.slice(0, 3700) + '\n_…(truncated — see full HTML report locally)_';
   }
-
-  if (failedTests.length > 0) {
-    text += `\n🔴 *Failed Tests (${failedTests.length}):*\n`;
-    failedTests.slice(0, 15).forEach(t => { text += `• ${t}\n`; });
-    if (failedTests.length > 15)
-      text += `• _…and ${failedTests.length - 15} more_\n`;
-  }
-
-  text += `\n_${timestamp} IST_`;
-
-  const payload = {
-    username:   'Unified Insights Forge Bot',
-    icon_emoji: allGood ? ':white_check_mark:' : ':x:',
-    text
-  };
 
   try {
-    await postToSlack(WEBHOOK_URL, payload);
-    console.log('Slack: notification sent to #insights-playwright-execution-notification');
+    await postToSlack(WEBHOOK_URL, {
+      username:   'Playwright Test Bot - Insights',
+      icon_emoji: ':bar_chart:',
+      text: reportText
+    });
+    console.log(`Slack: report summaries for ${reportFiles.length} report(s) sent`);
   } catch (err) {
-    // Non-fatal — don't fail the test run because of a Slack error
-    console.error('Slack: notification failed —', (err as Error).message);
+    console.error('Slack: report summaries failed —', (err as Error).message);
   }
 }

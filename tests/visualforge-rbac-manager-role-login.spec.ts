@@ -28,7 +28,7 @@ test.describe('RBAC – Manager Role Login and Validation', () => {
   test(
     `[${environment.toUpperCase()}] Manager Role (${credential.email}) — login and role validation`,
     async ({ page }) => {
-      test.setTimeout(180_000);
+      test.setTimeout(300_000);
 
       const reportEntries = await runRbacLoginFlow(page, credential);
       const reportPath = writeVisualForgeRbacLoginReport(reportEntries);

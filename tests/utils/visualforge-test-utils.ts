@@ -306,6 +306,15 @@ export function writeVisualForgePersonaDateFilterReport(entries: VisualForgeNavi
   return reportPath;
 }
 
+export function writeVisualForgeEtlReport(entries: VisualForgeNavigationReportEntry[]) {
+  const reportPath = buildVisualForgeReportPath('visualforge-etl-validation-report');
+  fs.writeFileSync(reportPath, generateVisualForgeNavigationReport(entries, {
+    title: 'ETL Control Center – Validation Report',
+    subtitle: 'Login as Admin → ETL Control tab → validate metadata panel → trigger all ETL tools and verify SUCCESS/FAILED outcomes'
+  }), 'utf8');
+  return reportPath;
+}
+
 function isApiCall(url: string, method: string) {
   if (STATIC_ASSET_PATTERN.test(url)) {
     return false;
