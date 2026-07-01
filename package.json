@@ -56,7 +56,39 @@
     "test:mapping-creation:uat": "VISUAL_FORGE_ENV=uat playwright test tests/visualforge-mapping-studio-creation.spec.ts",
     "test:mapping-creation:prod": "VISUAL_FORGE_ENV=prod playwright test tests/visualforge-mapping-studio-creation.spec.ts",
     "report": "playwright show-report",
-    "slack-notify": "npx ts-node -e \"require('./tests/global-teardown').default().then(() => process.exit(0))\""
+    "slack-notify": "npx ts-node -e \"require('./tests/global-teardown').default().then(() => process.exit(0))\"",
+
+    "test:api": "playwright test tests/api/",
+    "test:api:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/",
+    "test:api:prod": "VISUAL_FORGE_ENV=prod playwright test tests/api/",
+
+    "test:api:p0": "playwright test tests/api/visualforge-api-health.spec.ts tests/api/visualforge-api-auth.spec.ts tests/api/visualforge-api-dashboard.spec.ts",
+    "test:api:p0:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-health.spec.ts tests/api/visualforge-api-auth.spec.ts tests/api/visualforge-api-dashboard.spec.ts",
+    "test:api:p0:prod": "VISUAL_FORGE_ENV=prod playwright test tests/api/visualforge-api-health.spec.ts tests/api/visualforge-api-auth.spec.ts tests/api/visualforge-api-dashboard.spec.ts",
+
+    "test:api:health": "playwright test tests/api/visualforge-api-health.spec.ts",
+    "test:api:health:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-health.spec.ts",
+    "test:api:health:prod": "VISUAL_FORGE_ENV=prod playwright test tests/api/visualforge-api-health.spec.ts",
+
+    "test:api:auth": "playwright test tests/api/visualforge-api-auth.spec.ts",
+    "test:api:auth:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-auth.spec.ts",
+    "test:api:auth:prod": "VISUAL_FORGE_ENV=prod playwright test tests/api/visualforge-api-auth.spec.ts",
+
+    "test:api:dashboard": "playwright test tests/api/visualforge-api-dashboard.spec.ts",
+    "test:api:dashboard:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-dashboard.spec.ts",
+    "test:api:dashboard:prod": "VISUAL_FORGE_ENV=prod playwright test tests/api/visualforge-api-dashboard.spec.ts",
+
+    "test:api:mapping": "playwright test tests/api/visualforge-api-mapping.spec.ts",
+    "test:api:mapping:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-mapping.spec.ts",
+
+    "test:api:user-prefs": "playwright test tests/api/visualforge-api-user-preferences.spec.ts",
+    "test:api:user-prefs:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-user-preferences.spec.ts",
+
+    "test:api:notifications": "playwright test tests/api/visualforge-api-notifications.spec.ts",
+    "test:api:notifications:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-notifications.spec.ts",
+
+    "test:api:integrations": "playwright test tests/api/visualforge-api-integrations.spec.ts",
+    "test:api:integrations:uat": "VISUAL_FORGE_ENV=uat playwright test tests/api/visualforge-api-integrations.spec.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",

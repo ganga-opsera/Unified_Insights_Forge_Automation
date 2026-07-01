@@ -16,14 +16,16 @@ export type RbacCredential = {
 };
 
 const RBAC_DEFAULTS: Record<VisualForgeEnvironment, RbacCredential[]> = {
-  // test env reuses UAT RBAC accounts — override via VISUAL_FORGE_RBAC_TEST_* env vars if needed
+  // test env shares RBAC accounts with UAT.
+  // Credentials resolve as: VISUAL_FORGE_RBAC_TEST_* → VISUAL_FORGE_RBAC_UAT_* → hardcoded default.
+  // Set VISUAL_FORGE_RBAC_UAT_* in .env to override both TEST and UAT in one place.
   test: [
-    { role: 'site-admin',       label: 'Site Admin',       email: 'qaadmin_uat@opsera.us',           password: 'DevOpsAdmin@2026' },
-    { role: 'user',             label: 'User',             email: 'qauser_uat@opsera.us',             password: 'DevOpsUser@2026' },
-    { role: 'security-manager', label: 'Security Manager', email: 'qasecuritymanager_uat@opsera.us',  password: 'DevOpsSecurity@2026' },
-    { role: 'auditor',          label: 'Auditor',          email: 'qaauditor_uat@opsera.us',          password: 'DevOpsAuditor@2026' },
-    { role: 'guest',            label: 'Guest',            email: 'qaguest_uat@opsera.us',            password: 'DevOpsGuest@2026' },
-    { role: 'power-user',       label: 'Power User',       email: 'qapoweruser_uat@opsera.us',        password: 'DevOpsPower@2026' }
+    { role: 'site-admin',       label: 'Site Admin',       email: 'qaadmin_uat@opsera.us',          password: 'DevOpsAdmin@2026' },
+    { role: 'user',             label: 'User',             email: 'qauser_uat@opsera.us',            password: 'DevOpsUser@2026' },
+    { role: 'security-manager', label: 'Security Manager', email: 'qasecuritymanager_uat@opsera.us', password: 'DevOpsSecurity@2026' },
+    { role: 'auditor',          label: 'Auditor',          email: 'qaauditor_uat@opsera.us',         password: 'DevOpsAuditor@2026' },
+    { role: 'guest',            label: 'Guest',            email: 'qaguest_uat@opsera.us',           password: 'DevOpsGuest@2026' },
+    { role: 'power-user',       label: 'Power User',       email: 'qapoweruser_uat@opsera.us',       password: 'DevOpsPower@2026' }
   ],
   uat: [
     {
@@ -112,10 +114,17 @@ function readRbacCredential(
   defaults: RbacCredential,
   environment: VisualForgeEnvironment
 ): RbacCredential {
+  // TEST shares accounts with UAT — look up TEST-specific overrides first,
+  // then fall through to UAT overrides, then the hardcoded default.
+  const emailKey     = envKey(defaults.role, 'EMAIL',    environment);
+  const passwordKey  = envKey(defaults.role, 'PASSWORD', environment);
+  const uatEmailKey  = environment === 'test' ? envKey(defaults.role, 'EMAIL',    'uat') : undefined;
+  const uatPwdKey    = environment === 'test' ? envKey(defaults.role, 'PASSWORD', 'uat') : undefined;
+
   return {
     ...defaults,
-    email: process.env[envKey(defaults.role, 'EMAIL', environment)] ?? defaults.email,
-    password: process.env[envKey(defaults.role, 'PASSWORD', environment)] ?? defaults.password
+    email:    process.env[emailKey]    ?? (uatEmailKey  ? process.env[uatEmailKey]  : undefined) ?? defaults.email,
+    password: process.env[passwordKey] ?? (uatPwdKey    ? process.env[uatPwdKey]    : undefined) ?? defaults.password,
   };
 }
 
