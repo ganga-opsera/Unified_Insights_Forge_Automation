@@ -65,6 +65,15 @@ const RBAC_DEFAULTS: Record<VisualForgeEnvironment, RbacCredential[]> = {
       password: 'DevOpsPower@2026'
     }
   ],
+  // playground reuses PROD RBAC accounts — override via VISUAL_FORGE_RBAC_PLAYGROUND_* if needed
+  playground: [
+    { role: 'site-admin',       label: 'Site Admin',       email: 'qaadmin_prod@protonmail.com',          password: 'Opser@Admin2025' },
+    { role: 'user',             label: 'User',             email: 'qauser_prod@protonmail.com',            password: 'Opser@User2025' },
+    { role: 'security-manager', label: 'Security Manager', email: 'qasecuritymanager_prod@protonmail.com', password: 'Opser@SecurityManager2025' },
+    { role: 'auditor',          label: 'Auditor',          email: 'qaauditor_prod@protonmail.com',         password: 'Opser@Auditor2025' },
+    { role: 'guest',            label: 'Guest',            email: 'qaguest_prod@protonmail.com',           password: 'Opser@Guest2025' },
+    { role: 'power-user',       label: 'Power User',       email: 'qapoweruser_prod@protonmail.com',       password: 'Opser@PowerUser2025' }
+  ],
   prod: [
     {
       role: 'site-admin',
@@ -114,17 +123,20 @@ function readRbacCredential(
   defaults: RbacCredential,
   environment: VisualForgeEnvironment
 ): RbacCredential {
-  // TEST shares accounts with UAT — look up TEST-specific overrides first,
-  // then fall through to UAT overrides, then the hardcoded default.
-  const emailKey     = envKey(defaults.role, 'EMAIL',    environment);
-  const passwordKey  = envKey(defaults.role, 'PASSWORD', environment);
-  const uatEmailKey  = environment === 'test' ? envKey(defaults.role, 'EMAIL',    'uat') : undefined;
-  const uatPwdKey    = environment === 'test' ? envKey(defaults.role, 'PASSWORD', 'uat') : undefined;
+  // test  → falls back to UAT RBAC overrides
+  // playground → falls back to PROD RBAC overrides
+  const emailKey    = envKey(defaults.role, 'EMAIL',    environment);
+  const passwordKey = envKey(defaults.role, 'PASSWORD', environment);
+  const fallbackEnv: VisualForgeEnvironment | undefined =
+    environment === 'test'       ? 'uat'  :
+    environment === 'playground' ? 'prod' : undefined;
+  const fbEmailKey  = fallbackEnv ? envKey(defaults.role, 'EMAIL',    fallbackEnv) : undefined;
+  const fbPwdKey    = fallbackEnv ? envKey(defaults.role, 'PASSWORD', fallbackEnv) : undefined;
 
   return {
     ...defaults,
-    email:    process.env[emailKey]    ?? (uatEmailKey  ? process.env[uatEmailKey]  : undefined) ?? defaults.email,
-    password: process.env[passwordKey] ?? (uatPwdKey    ? process.env[uatPwdKey]    : undefined) ?? defaults.password,
+    email:    process.env[emailKey]    ?? (fbEmailKey ? process.env[fbEmailKey] : undefined) ?? defaults.email,
+    password: process.env[passwordKey] ?? (fbPwdKey   ? process.env[fbPwdKey]  : undefined) ?? defaults.password,
   };
 }
 

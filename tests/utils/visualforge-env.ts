@@ -1,4 +1,4 @@
-export type VisualForgeEnvironment = 'test' | 'uat' | 'prod';
+export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'playground';
 
 export type VisualForgeEnvConfig = {
   environment: VisualForgeEnvironment;
@@ -9,9 +9,10 @@ export type VisualForgeEnvConfig = {
 };
 
 const ENVIRONMENT_URLS: Record<VisualForgeEnvironment, string> = {
-  test: 'https://test.opsera.io/unifiedinsights',
-  uat: 'https://portal.opsera-uat.opsera.io/unifiedinsights',
-  prod: 'https://portal.opsera.io/unifiedinsights'
+  test:       'https://test.opsera.io/unifiedinsights',
+  uat:        'https://portal.opsera-uat.opsera.io/unifiedinsights',
+  prod:       'https://portal.opsera.io/unifiedinsights',
+  playground: 'https://portal.opsera.io/unifiedinsights'
 };
 
 function parseBaseUrl(fullUrl: string) {
@@ -40,13 +41,9 @@ function readCredential(envName: VisualForgeEnvironment, field: 'EMAIL' | 'PASSW
 export function resolveVisualForgeEnvironment(): VisualForgeEnvironment {
   const env = (process.env.VISUAL_FORGE_ENV ?? 'test').toLowerCase();
 
-  if (env === 'prod') {
-    return 'prod';
-  }
-
-  if (env === 'uat') {
-    return 'uat';
-  }
+  if (env === 'prod')       return 'prod';
+  if (env === 'uat')        return 'uat';
+  if (env === 'playground') return 'playground';
 
   return 'test';
 }

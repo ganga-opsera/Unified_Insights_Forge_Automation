@@ -1,4 +1,6 @@
-import 'dotenv/config';
+// override: true ensures .env values win over any shell-exported env vars
+import dotenv from 'dotenv';
+dotenv.config({ override: true });
 import { defineConfig, devices } from '@playwright/test';
 import { resolveVisualForgeEnvConfig } from './tests/utils/visualforge-env';
 
@@ -6,6 +8,7 @@ const visualForgeEnv = resolveVisualForgeEnvConfig();
 
 export default defineConfig({
   testDir: './tests',
+  globalSetup:    './tests/global-setup',
   globalTeardown: './tests/global-teardown',
   // 3-minute default — most tests override to 180 s; gives headroom for slow UAT responses
   timeout: 180_000,
@@ -36,7 +39,15 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] }
+      use: {
+        ...devices['Desktop Chrome'],
+        // Each test already gets an isolated context (no shared cookies/storage).
+        // --incognito ensures the Chrome process itself starts in private mode,
+        // preventing any profile-level cache or extension interference.
+        launchOptions: {
+          args: ['--incognito']
+        }
+      }
     }
   ]
 });

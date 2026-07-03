@@ -48,8 +48,11 @@ const { environment } = envConfig;
 const adminCreds = resolveRbacCredentials(environment).find(c => c.role === 'site-admin')!;
 
 // How long to wait for a single ETL run to leave RUNNING state (ms)
-const ETL_RUN_TIMEOUT_MS = 5 * 60 * 1_000;   // 5 min per tool
-const ETL_POLL_INTERVAL_MS = 6_000;            // poll every 6 s
+// RUNNING ETLs that were already in progress at test start get a longer
+// window (15 min) since they are further into their run.
+const ETL_RUN_TIMEOUT_MS          = 5  * 60 * 1_000;  // 5 min — freshly triggered run
+const ETL_ALREADY_RUNNING_TIMEOUT = 15 * 60 * 1_000;  // 15 min — in-progress run at test start
+const ETL_POLL_INTERVAL_MS        = 6_000;             // poll every 6 s
 
 // ── Screenshot helper ────────────────────────────────────────────────────────
 
@@ -118,29 +121,10 @@ async function readText(
   return (await page.locator(selector).first().textContent().catch(() => fallback))?.trim() || fallback;
 }
 
-/**
- * Poll a status badge until it moves away from RUNNING (or until timeout).
- * Returns the final status text.
- */
-async function waitForEtlCompletion(
-  page: Page,
-  statusLocator: ReturnType<Page['locator']>
-): Promise<string> {
-  const deadline = Date.now() + ETL_RUN_TIMEOUT_MS;
-  let status = '';
-
-  while (Date.now() < deadline) {
-    await page.waitForTimeout(ETL_POLL_INTERVAL_MS);
-    status = (await statusLocator.first().textContent().catch(() => '')).trim().toUpperCase();
-    if (status && status !== 'RUNNING') break;
-  }
-
-  return status || 'UNKNOWN';
-}
 
 /**
- * Try to read the "Last run details" panel text for a given tool row container.
- * Opens the details accordion/dialog if a button is found.
+ * Click "Last run details" for a given tool row and return the visible error/log text.
+ * Looks for the button inside the row container, clicks it, captures the panel, then closes.
  */
 async function captureLastRunDetails(page: Page, rowContainer: ReturnType<Page['locator']>): Promise<string> {
   try {
@@ -149,20 +133,82 @@ async function captureLastRunDetails(page: Page, rowContainer: ReturnType<Page['
       .or(rowContainer.locator('button').filter({ hasText: /details/i }))
       .first();
 
-    if (await detailsBtn.isVisible({ timeout: 2_000 }).catch(() => false)) {
-      await detailsBtn.click();
-      await page.waitForTimeout(1_000);
-      // Capture any error text from the opened panel
-      const detailText = await page.locator('[class*="detail"], [class*="error"], [class*="log"], [role="dialog"]')
-        .first().textContent().catch(() => '');
-      // Close any open dialog
-      await page.keyboard.press('Escape').catch(() => {});
-      return detailText?.trim().slice(0, 500) || '';
+    if (!(await detailsBtn.isVisible({ timeout: 2_000 }).catch(() => false))) return '';
+
+    await detailsBtn.click();
+    await page.waitForTimeout(1_500);
+
+    // Grab text from the expanded panel — covers accordion content, dialogs, log panels
+    const selectors = [
+      '[role="dialog"]',
+      '[class*="drawer"]',
+      '[class*="detail"]',
+      '[class*="error"]',
+      '[class*="log"]',
+      '[class*="panel"]',
+    ];
+    let detailText = '';
+    for (const sel of selectors) {
+      const el = page.locator(sel).last();
+      if (await el.isVisible({ timeout: 1_000 }).catch(() => false)) {
+        detailText = (await el.textContent().catch(() => ''))?.trim() || '';
+        if (detailText.length > 10) break;
+      }
     }
+
+    await page.keyboard.press('Escape').catch(() => {});
+    await page.waitForTimeout(500);
+    return detailText.slice(0, 600);
   } catch {
-    // details panel not available
+    return '';
   }
-  return '';
+}
+
+/**
+ * Poll the status badge for a given tool name until it leaves RUNNING (or timeout).
+ * Used both for freshly triggered runs and for ETLs that were already in progress.
+ */
+async function pollUntilSettled(
+  page: Page,
+  toolName: string,
+  timeoutMs: number,
+  label: string,
+): Promise<{ finalStatus: string; totalPolls: number }> {
+  const deadline   = Date.now() + timeoutMs;
+  let finalStatus  = 'RUNNING';
+  let totalPolls   = 0;
+  const pollStart  = Date.now();
+
+  while (Date.now() < deadline) {
+    await page.waitForTimeout(ETL_POLL_INTERVAL_MS);
+    totalPolls++;
+
+    const statusText = await page.evaluate((name: string) => {
+      const allEls = Array.from(document.querySelectorAll('*'));
+      const nameEl = allEls.find(
+        el => el.children.length === 0 &&
+              el.textContent?.trim().toLowerCase().startsWith(name.toLowerCase().slice(0, 15))
+      );
+      if (!nameEl) return null;
+      let current: Element | null = nameEl;
+      for (let i = 0; i < 8; i++) {
+        current = current?.parentElement ?? null;
+        if (!current) break;
+        const badge = Array.from(current.querySelectorAll('*')).find(
+          e => /^(SUCCESS|RUNNING|FAILED|SKIPPED|PENDING)$/i.test(e.textContent?.trim() || '')
+        );
+        if (badge) return badge.textContent?.trim().toUpperCase() || null;
+      }
+      return null;
+    }, toolName).catch(() => null);
+
+    finalStatus = statusText || 'UNKNOWN';
+    console.log(`  ⓘ ${label}: poll ${totalPolls} — status = "${finalStatus}" (+${Math.round((Date.now() - pollStart) / 1000)}s)`);
+
+    if (finalStatus !== 'RUNNING' && finalStatus !== 'UNKNOWN') break;
+  }
+
+  return { finalStatus: finalStatus || 'UNKNOWN', totalPolls };
 }
 
 // ── Test ─────────────────────────────────────────────────────────────────────
@@ -304,8 +350,9 @@ test.describe(`ETL Control Center – Validation › [${environment.toUpperCase(
           // on UAT is a known UI bug — flag it so the dev team can track it.
           // Trim to first word before comparing to avoid spill-over artefacts.
           const reportedEnvClean = reportedEnv.split(/\s+/)[0].toLowerCase();
-          const expectedEnv = environment === 'uat'  ? 'uat'
-            : environment === 'prod' ? 'production'
+          const expectedEnv = environment === 'uat'        ? 'uat'
+            : environment === 'prod'       ? 'production'
+            : environment === 'playground' ? 'playground'
             : 'test';
 
           if (reportedEnv !== '—' && !reportedEnvClean.includes(expectedEnv.toLowerCase())) {
@@ -578,120 +625,95 @@ test.describe(`ETL Control Center – Validation › [${environment.toUpperCase(
           const preRunLastSynced = await readLastSynced(toolName);
           console.log(`  ⓘ ${tcNum}: pre-run last synced = "${preRunLastSynced || '—'}"`);
 
-          // ── Skip if already RUNNING ──────────────────────────────────────
+          // ── RUNNING at test start → wait for it to settle (don't click) ──
+          // We never skip a RUNNING ETL — we monitor it to its final state.
+          // This catches stale-running failures like
+          // "ETL marked failed: stale running status exceeded 7200s".
+          let wasAlreadyRunning = false;
+          let finalStatus = 'UNKNOWN';
+          let totalPolls = 0;
+
           if (preRunStatus === 'RUNNING') {
-            const skippedEntry = buildEntry(
-              `${tcNum} · ${toolName} — SKIPPED (already RUNNING)`,
-              startUrl, page.url(),
-              getStepCalls(allApiCalls, ctx.value),
-              [`${toolName}: already RUNNING before click — skipped to avoid conflict`]
-            );
-            skippedEntry.status = 'FAILED'; // treat as notable, not hard failure
-            reportEntries.push(skippedEntry);
-            console.log(`  ⚠ ${tcNum}: "${toolName}" already RUNNING — skipped`);
-            continue;
-          }
+            wasAlreadyRunning = true;
+            console.log(`  ⓘ ${tcNum}: "${toolName}" already RUNNING — monitoring until settled (max ${ETL_ALREADY_RUNNING_TIMEOUT / 60_000} min)`);
+            const result = await pollUntilSettled(page, toolName, ETL_ALREADY_RUNNING_TIMEOUT, tcNum);
+            finalStatus = result.finalStatus;
+            totalPolls  = result.totalPolls;
 
-          // ── Take pre-run screenshot ──────────────────────────────────────
-          try {
-            await snap(page, `${tcNum}-${toolName.replace(/\s+/g, '-').slice(0, 30)}-before`);
-          } catch { /* screenshot is best-effort */ }
-
-          // ── Click the action button ──────────────────────────────────────
-          try {
-            // Re-find the button by label to handle page re-renders
-            const freshBtn = page.getByRole('button', { name: btnLabel }).first();
-            if (await freshBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
-              await freshBtn.click({ force: true });
-            } else {
-              await actionButtons[idx].click({ force: true });
+            if (finalStatus === 'RUNNING') {
+              errors.push(`${toolName}: still RUNNING after ${ETL_ALREADY_RUNNING_TIMEOUT / 60_000} min monitoring — possible stale/hung run`);
             }
-            console.log(`  ⓘ ${tcNum}: "${btnLabel}" clicked`);
-            await waitForVisualForgeApiSettle(page);
-          } catch (e) {
-            errors.push(`Click failed: ${(e as Error).message.slice(0, 150)}`);
-          }
+          } else {
+            // ── Pre-run screenshot ─────────────────────────────────────────
+            try {
+              await snap(page, `${tcNum}-${toolName.replace(/\s+/g, '-').slice(0, 30)}-before`);
+            } catch { /* best-effort */ }
 
-          // ── Check for immediate API errors ──────────────────────────────
-          const newCalls = allApiCalls.slice(callsBefore);
-          const apiErrors = newCalls.filter(c => c.status >= 400);
-          if (apiErrors.length > 0) {
+            // ── Click the action button ──────────────────────────────────
+            try {
+              const freshBtn = page.getByRole('button', { name: btnLabel }).first();
+              if (await freshBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
+                await freshBtn.click({ force: true });
+              } else {
+                await actionButtons[idx].click({ force: true });
+              }
+              console.log(`  ⓘ ${tcNum}: "${btnLabel}" clicked`);
+              await waitForVisualForgeApiSettle(page);
+            } catch (e) {
+              errors.push(`Click failed: ${(e as Error).message.slice(0, 150)}`);
+            }
+
+            // ── Check for immediate API errors ─────────────────────────
+            const newCalls = allApiCalls.slice(callsBefore);
+            const apiErrors = newCalls.filter(c => c.status >= 400);
             apiErrors.forEach(c => {
               errors.push(`API ${c.method} ${c.status} → ${c.url.replace(/.*\/api\/v1/, '/api/v1').slice(0, 80)}`);
             });
-          }
 
-          // ── Poll until status settles ────────────────────────────────────
-          let finalStatus = 'UNKNOWN';
-          let totalPolls = 0;
-          const pollStart = Date.now();
+            // ── Poll until status settles ───────────────────────────────
+            try {
+              const result = await pollUntilSettled(page, toolName, ETL_RUN_TIMEOUT_MS, tcNum);
+              finalStatus = result.finalStatus;
+              totalPolls  = result.totalPolls;
 
-          try {
-            const deadline = Date.now() + ETL_RUN_TIMEOUT_MS;
-            let pollCount = 0;
-
-            while (Date.now() < deadline) {
-              await page.waitForTimeout(ETL_POLL_INTERVAL_MS);
-              pollCount++;
-              totalPolls = pollCount;
-
-              // Re-read the status badge for this tool
-              const statusText = await page.evaluate((toolName: string) => {
-                // Walk the DOM to find the container with this tool name,
-                // then find a status badge inside it
-                const allEls = Array.from(document.querySelectorAll('*'));
-                const nameEl = allEls.find(el =>
-                  el.children.length === 0 &&
-                  el.textContent?.trim().toLowerCase().startsWith(toolName.toLowerCase().slice(0, 15))
-                );
-                if (!nameEl) return null;
-                let current: Element | null = nameEl;
-                for (let i = 0; i < 8; i++) {
-                  current = current?.parentElement ?? null;
-                  if (!current) break;
-                  const badge = Array.from(current.querySelectorAll('*')).find(
-                    el => /^(SUCCESS|RUNNING|FAILED|SKIPPED|PENDING)$/i.test(el.textContent?.trim() || '')
-                  );
-                  if (badge) return badge.textContent?.trim().toUpperCase() || null;
+              if (finalStatus === 'RUNNING') {
+                errors.push(`${toolName}: still RUNNING after ${ETL_RUN_TIMEOUT_MS / 60_000} min — timeout`);
+              } else if (finalStatus === 'UNKNOWN') {
+                // Fallback: try a generic badge locator
+                const badgeText = await page.locator('[class*="badge"], [class*="status"]').first().textContent().catch(() => '');
+                if (badgeText) {
+                  finalStatus = badgeText.trim().toUpperCase();
+                  console.log(`  ⓘ ${tcNum}: fallback status = "${finalStatus}"`);
                 }
-                return null;
-              }, toolName).catch(() => null);
-
-              finalStatus = statusText || 'UNKNOWN';
-              console.log(`  ⓘ ${tcNum}: poll ${pollCount} — status = "${finalStatus}" (+${Math.round((Date.now() - pollStart) / 1000)}s)`);
-
-              if (finalStatus !== 'RUNNING' && finalStatus !== 'UNKNOWN') break;
-            }
-
-            if (finalStatus === 'RUNNING') {
-              errors.push(`${toolName}: still RUNNING after ${ETL_RUN_TIMEOUT_MS / 60_000} min — timeout`);
-            } else if (finalStatus === 'UNKNOWN') {
-              // Try one more time with a direct locator approach
-              const badgeText = await page.locator('[class*="badge"], [class*="status"]').first().textContent().catch(() => '');
-              if (badgeText) {
-                finalStatus = badgeText.trim().toUpperCase();
-                console.log(`  ⓘ ${tcNum}: fallback status read = "${finalStatus}"`);
               }
+            } catch (e) {
+              errors.push(`Status poll error: ${(e as Error).message.slice(0, 100)}`);
             }
-          } catch (e) {
-            errors.push(`Status poll error: ${(e as Error).message.slice(0, 100)}`);
           }
 
           // ── Verify final status ──────────────────────────────────────────
+          // For both freshly-triggered and already-running ETLs, SUCCESS is the
+          // only acceptable outcome.  FAILED → capture the "Last run details"
+          // error text so Slack shows the real reason (e.g. "stale running status
+          // exceeded 7200s without completion") instead of a generic message.
           if (finalStatus === 'FAILED') {
-            errors.push(`${toolName}: ETL completed with status FAILED`);
-            // Try to capture "Last run details"
+            const trigger = wasAlreadyRunning ? 'was already RUNNING when test started' : 'triggered by test';
+            errors.push(`${toolName}: ETL completed with status FAILED (${trigger})`);
             try {
-              const toolSection = page.locator('section, div, article')
+              const toolSection = page.locator('section, div, article, tr, [class*="row"], [class*="card"]')
                 .filter({ hasText: toolName.slice(0, 15) })
                 .first();
               const details = await captureLastRunDetails(page, toolSection);
               if (details) {
-                errors.push(`Last run details: ${details.slice(0, 300)}`);
+                // Extract the first meaningful error line from the details panel
+                const firstLine = details.split(/\n+/).map(l => l.trim()).find(l => l.length > 5) || details;
+                errors.push(`Last run details: ${firstLine.slice(0, 350)}`);
               }
             } catch { /* best-effort */ }
           } else if (finalStatus !== 'SUCCESS') {
-            errors.push(`${toolName}: unexpected final status "${finalStatus}" (expected SUCCESS)`);
+            if (!wasAlreadyRunning || finalStatus !== 'RUNNING') {
+              errors.push(`${toolName}: unexpected final status "${finalStatus}" (expected SUCCESS)`);
+            }
           }
 
           // ── Verify "Last synced" timestamp updated ───────────────────────
