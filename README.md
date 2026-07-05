@@ -13,9 +13,11 @@ End-to-end and API validation suite for the Opsera Unified Insights platform, bu
 - [Test Suites](#test-suites)
   - [UI Tests](#ui-tests)
   - [API Tests](#api-tests)
+  - [Data Validation Tests](#data-validation-tests)
 - [Running Tests](#running-tests)
   - [UI Test Commands](#ui-test-commands)
   - [API Test Commands](#api-test-commands)
+  - [Data Validation Commands](#data-validation-commands)
 - [RBAC Roles](#rbac-roles)
 - [Reports](#reports)
 - [Project Structure](#project-structure)
@@ -24,14 +26,15 @@ End-to-end and API validation suite for the Opsera Unified Insights platform, bu
 
 ## Overview
 
-This repository contains two categories of automated tests:
+This repository contains three categories of automated tests:
 
 | Category | Technology | Purpose |
 |---|---|---|
 | **UI Tests** | Playwright (browser) | Login flows, sidebar navigation, RBAC role validation, persona/concept view tab validation, date filters, Mapping Studio, ETL control |
 | **API Tests** | Playwright `APIRequestContext` (headless) | Service health checks, auth/entitlements, dashboard data, mapping filters, saved views/filters CRUD, notifications, integrations |
+| **Data Validation** | Playwright + Databricks SQL | Full-stack data pipeline validation: Raw Databricks → ETL → API → UI comparison for Tokenomics, DVI, Persona Leadership, and AI Code Comparison |
 
-Both categories share the same environment config, RBAC credentials, and reporting infrastructure.
+All categories share the same environment config, RBAC credentials, and reporting infrastructure.
 
 ---
 
@@ -130,6 +133,38 @@ Headless HTTP tests using Playwright `APIRequestContext`. A browser login runs o
 > **P0** — build is not stable if any of these fail.  
 > **P1** — a specific feature is broken; overall platform may still function.
 
+### Data Validation Tests
+
+Full-stack data pipeline validation that compares **Raw Databricks SQL** → **API response** → **UI display** for every metric. These tests query Databricks directly, call the backend API, capture UI screenshots, and generate detailed HTML defect reports.
+
+| Test File | What It Validates |
+|---|---|
+| `data-validation/tokenomics-data-validation.spec.ts` | Commits, LOC, PRs, Cycle Time, Jira Issues, Features Shipped, AI Tokens, AI Tab Completions, AI-Assisted Commits, AI Tool Requests — per developer (top 10) |
+| `data-validation/dvi-data-validation.spec.ts` | DVI 5 dimensions (Velocity, Quality, Security, Throughput, Impact), AI Tooling LOC (Cursor+Copilot+Claude), individual developer scores, DVI projection |
+| `data-validation/persona-leadership-data-validation.spec.ts` | Leadership (CxO) persona: Deployment Frequency, LTFC, CFR, MTTR, Capitalization Rate, Say-Do Ratio, P0 Incidents, AI Adoption — full-page scrolling screenshots |
+| `data-validation/ai-code-comparison-data-validation.spec.ts` | AI Code Comparison E2E: Banner, Leaderboard, Scoreboard, Adoption Rate, LOC Acceptance, Commit Integration, Matrix, Language Distribution per tool — full-page scrolling screenshots |
+
+**Additional `.env` variables required for Data Validation:**
+
+```env
+# Databricks SQL connection (required for raw data queries)
+DATABRICKS_SERVER_HOSTNAME=your-databricks-host.azuredatabricks.net
+DATABRICKS_HTTP_PATH=/sql/1.0/warehouses/your-warehouse-id
+DATABRICKS_ACCESS_TOKEN=dapi_your_token_here
+DATABRICKS_CATALOG=opsera_test    # opsera_test | opsera_uat | opsera_prod
+```
+
+**Status labels in reports:**
+
+| Status | Meaning |
+|---|---|
+| `PASS` | Raw Databricks value exactly matches API value |
+| `FAIL` | Raw value does NOT match API — confirmed data mismatch |
+| `CANNOT VALIDATE` | Data exists from one source but can't compare (different units or API doesn't expose it) |
+| `DATA GAP` | Raw Databricks table missing or query failed — validation impossible |
+
+**Reports** are generated as timestamped HTML files in `reports/` (e.g., `tokenomics-data-mismatch-report-2026-07-04T13-28-00Z.html`). Screenshots are saved in `reports/screenshots/`.
+
 ---
 
 ## Running Tests
@@ -206,6 +241,66 @@ npm run test:api:notifications:uat
 npm run test:api:integrations:uat
 ```
 
+### Data Validation Commands
+
+```bash
+# ── Tokenomics Data Validation ────────────────────────────────────
+
+# Run in TEST environment (default)
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/tokenomics-data-validation.spec.ts --project=chromium --trace=off
+
+# Run in UAT environment
+VISUAL_FORGE_ENV=uat DATABRICKS_CATALOG=opsera_uat npx playwright test tests/data-validation/tokenomics-data-validation.spec.ts --project=chromium --trace=off
+
+# ── DVI Data Validation ───────────────────────────────────────────
+
+# Run in TEST environment (default)
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/dvi-data-validation.spec.ts --project=chromium --trace=off
+
+# Run in UAT environment
+VISUAL_FORGE_ENV=uat DATABRICKS_CATALOG=opsera_uat npx playwright test tests/data-validation/dvi-data-validation.spec.ts --project=chromium --trace=off
+
+# ── Persona Leadership Data Validation ────────────────────────────
+
+# Run in TEST environment
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/persona-leadership-data-validation.spec.ts --project=chromium --trace=off
+
+# Run in UAT environment
+VISUAL_FORGE_ENV=uat DATABRICKS_CATALOG=opsera_uat npx playwright test tests/data-validation/persona-leadership-data-validation.spec.ts --project=chromium --trace=off
+
+# ── AI Code Comparison E2E Data Validation ───────────────────────
+
+# Run in TEST environment
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/ai-code-comparison-data-validation.spec.ts --project=chromium --trace=off
+
+# Run in UAT environment
+VISUAL_FORGE_ENV=uat DATABRICKS_CATALOG=opsera_uat npx playwright test tests/data-validation/ai-code-comparison-data-validation.spec.ts --project=chromium --trace=off
+
+# ── Run All Validation Suites ────────────────────────────────────
+
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/ --project=chromium --trace=off
+
+# ── Run a Single Test Within a Suite ──────────────────────────────
+
+# Only Jira Issues validation from Tokenomics
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/tokenomics-data-validation.spec.ts -g "Jira Issues" --project=chromium --trace=off
+
+# Only AI Tooling validation from DVI
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/dvi-data-validation.spec.ts -g "AI Tooling" --project=chromium --trace=off
+
+# Only Deployment Frequency from Leadership
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/persona-leadership-data-validation.spec.ts -g "Deployment Frequency" --project=chromium --trace=off
+
+# Only Commit Integration from AI Comparison
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/ai-code-comparison-data-validation.spec.ts -g "Commit Integration" --project=chromium --trace=off
+```
+
+> **Note:** Always use `--trace=off` for data validation tests. Trace collection generates large zip files that can cause worker crashes during long-running Databricks queries.
+
+> **Note:** Reports are written to `reports/` with timestamped filenames. Open them directly in a browser — they are self-contained HTML.
+
+---
+
 **Recommended post-deploy gate:**
 
 ```bash
@@ -267,7 +362,19 @@ npm run report
 │   │   ├── visualforge-rbac-credentials.ts # RBAC account definitions per env
 │   │   ├── visualforge-rbac-helpers.ts     # Role access validation helpers
 │   │   ├── visualforge-test-utils.ts       # API monitoring, report writers
-│   │   └── visualforge-api-client.ts       # Headless API client (token capture)
+│   │   ├── visualforge-api-client.ts       # Headless API client (token capture)
+│   │   ├── databricks-sql-client.ts        # Databricks SQL query client
+│   │   ├── tokenomics-raw-queries.ts       # Raw SQL queries for Tokenomics validation
+│   │   ├── dvi-raw-queries.ts              # Raw SQL queries for DVI validation
+│   │   ├── leadership-raw-queries.ts       # Raw SQL queries for Leadership persona
+│   │   ├── ai-comparison-raw-queries.ts    # Raw SQL queries for AI Code Comparison
+│   │   └── screenshot-utils.ts             # Full-page scrolling screenshot helpers
+│   │
+│   ├── data-validation/                    # Full-stack data pipeline validation
+│   │   ├── tokenomics-data-validation.spec.ts           # Commits, LOC, PRs, Jira, AI metrics
+│   │   ├── dvi-data-validation.spec.ts                  # 5 DVI dimensions + AI Tooling LOC
+│   │   ├── persona-leadership-data-validation.spec.ts   # Leadership persona metrics
+│   │   └── ai-code-comparison-data-validation.spec.ts   # AI tool comparison E2E
 │   │
 │   ├── api/                                # API test suite
 │   │   ├── visualforge-api-health.spec.ts
@@ -281,21 +388,20 @@ npm run report
 │   ├── visualforge-login.spec.ts
 │   ├── visualforge-login-page-ui.spec.ts
 │   ├── visualforge-side-navigation.spec.ts
-│   ├── visualforge-rbac-admin-role-login.spec.ts
-│   ├── visualforge-rbac-developer-role-login.spec.ts
-│   ├── visualforge-rbac-manager-role-login.spec.ts
-│   ├── visualforge-rbac-leadership-role-login.spec.ts
-│   ├── visualforge-rbac-security-role-login.spec.ts
-│   ├── visualforge-persona-view-tab-validation.spec.ts
-│   ├── visualforge-persona-view-date-filter.spec.ts
-│   ├── visualforge-concept-view-tab-validation.spec.ts
-│   ├── visualforge-concept-view-innerloop-tokenomics-date-filter.spec.ts
-│   ├── visualforge-concept-view-outerloop-dvi-date-filter.spec.ts
+│   ├── visualforge-rbac-*.spec.ts          # RBAC role tests (5 files)
+│   ├── visualforge-persona-view-*.spec.ts  # Persona view tests
+│   ├── visualforge-concept-view-*.spec.ts  # Concept view tests
 │   ├── visualforge-mapping-studio-creation.spec.ts
 │   ├── visualforge-etl-validation.spec.ts
+│   ├── global-setup.ts                     # Pre-test setup
 │   └── global-teardown.ts                  # Slack notification on run complete
 │
 ├── reports/                                # Generated test reports (git-ignored)
+│   ├── screenshots/                        # Full-page scrolling screenshots from validation runs
+│   ├── tokenomics-data-mismatch-report-*.html
+│   ├── dvi-data-validation-report-*.html
+│   ├── persona-leadership-data-validation-report-*.html
+│   └── ai-code-comparison-data-validation-report-*.html
 ├── playwright-report/                      # Playwright HTML report (git-ignored)
 ├── playwright.config.ts                    # Playwright configuration
 ├── package.json
