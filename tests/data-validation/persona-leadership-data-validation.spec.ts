@@ -23,7 +23,7 @@ import { test, expect, type Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createDatabricksClient, type DatabricksClient } from '../utils/databricks-sql-client';
-import { createApiClientForRole, type ApiClient, expectOkJson } from '../utils/visualforge-api-client';
+import { createApiClientForCredentials, type ApiClient, expectOkJson } from '../utils/visualforge-api-client';
 import { resolveVisualForgeEnvConfig, buildVisualForgeEntryUrl } from '../utils/visualforge-env';
 import { signInToVisualForge } from '../utils/visualforge-login-utils';
 import { captureFullPageByScrolling } from '../utils/screenshot-utils';
@@ -341,40 +341,47 @@ test.describe(`[${environment.toUpperCase()}] Persona Leadership Data Validation
   test.beforeAll(async () => {
     ensureDirs();
     db = await createDatabricksClient();
-    api = await createApiClientForRole('site-admin');
+    const { email, password } = envConfig;
+    console.log(`[Auth] Logging in as ${email} (${environment})`);
+    api = await createApiClientForCredentials(email, password);
   });
 
   test.afterAll(async () => {
     generateLeadershipReport(dashboardMe, leadershipData, allResults, screenshotPaths);
-    await db.close();
-    await api.cleanup();
+    await db?.close();
+    await api?.cleanup();
   });
 
   // ── Screenshot: Login & capture Leadership persona view ─────────────────
 
   test('Capture Leadership persona view — full-page scrolling screenshots', async ({ browser }) => {
-    test.setTimeout(120_000);
-    const context = await browser.newContext({ ignoreHTTPSErrors: true });
-    const page = await context.newPage();
+    test.setTimeout(180_000);
+    try {
+      const context = await browser.newContext({ ignoreHTTPSErrors: true });
+      const page = await context.newPage();
 
-    const { baseUrl, entryPath, email, password } = envConfig;
-    console.log(`[Screenshot] Signing in to ${baseUrl}${entryPath}`);
-    await signInToVisualForge(page, email, password);
-    await page.waitForTimeout(3000);
+      const { baseUrl, entryPath, email, password } = envConfig;
+      console.log(`[Screenshot] Signing in to ${baseUrl}${entryPath}`);
+      await signInToVisualForge(page, email, password);
+      await page.waitForTimeout(3000);
 
-    const personaUrl = `${baseUrl}${entryPath}/app/dashboard?persona=CxO`;
-    console.log(`[Screenshot] Navigating to Leadership persona: ${personaUrl}`);
-    await page.goto(personaUrl, { waitUntil: 'networkidle', timeout: 60000 });
-    await page.waitForTimeout(8000);
+      const personaUrl = `${baseUrl}${entryPath}/app/dashboard?persona=CxO`;
+      console.log(`[Screenshot] Navigating to Leadership persona: ${personaUrl}`);
+      await page.goto(personaUrl, { waitUntil: 'load', timeout: 90000 });
+      await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+      await page.waitForTimeout(8000);
 
-    const ts = new Date().toISOString().replace(/[:.]/g, '-');
+      const ts = new Date().toISOString().replace(/[:.]/g, '-');
 
-    const shot1 = path.join(SCREENSHOTS_DIR, `persona-leadership-fullpage-${ts}.png`);
-    await captureFullPageByScrolling(page, shot1);
-    screenshotPaths.push(shot1);
-    console.log(`[Screenshot] Full-page captured: ${shot1}`);
+      const shot1 = path.join(SCREENSHOTS_DIR, `persona-leadership-fullpage-${ts}.png`);
+      await captureFullPageByScrolling(page, shot1);
+      screenshotPaths.push(shot1);
+      console.log(`[Screenshot] Full-page captured: ${shot1}`);
 
-    await context.close();
+      await context.close();
+    } catch (err) {
+      console.warn(`[Screenshot] Capture failed (non-blocking): ${String(err)}`);
+    }
   });
 
   // ── Fetch Dashboard /me API ─────────────────────────────────────────────

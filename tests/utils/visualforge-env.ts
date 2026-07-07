@@ -1,4 +1,4 @@
-export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'playground';
+export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'elevance' | 'playground';
 
 export type VisualForgeEnvConfig = {
   environment: VisualForgeEnvironment;
@@ -12,6 +12,7 @@ const ENVIRONMENT_URLS: Record<VisualForgeEnvironment, string> = {
   test:       'https://test.opsera.io/unifiedinsights',
   uat:        'https://portal.opsera-uat.opsera.io/unifiedinsights',
   prod:       'https://portal.opsera.io/unifiedinsights',
+  elevance:   'https://portal.opsera.io/unifiedinsights',
   playground: 'https://portal.opsera.io/unifiedinsights'
 };
 
@@ -42,6 +43,7 @@ export function resolveVisualForgeEnvironment(): VisualForgeEnvironment {
   const env = (process.env.VISUAL_FORGE_ENV ?? 'test').toLowerCase();
 
   if (env === 'prod')       return 'prod';
+  if (env === 'elevance')   return 'elevance';
   if (env === 'uat')        return 'uat';
   if (env === 'playground') return 'playground';
 

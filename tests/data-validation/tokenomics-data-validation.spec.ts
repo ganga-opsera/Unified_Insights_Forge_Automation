@@ -23,7 +23,7 @@ import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { createDatabricksClient, type DatabricksClient } from '../utils/databricks-sql-client';
-import { createApiClientForRole, expectOkJson, type ApiClient } from '../utils/visualforge-api-client';
+import { createApiClientForCredentials, expectOkJson, type ApiClient } from '../utils/visualforge-api-client';
 import { resolveVisualForgeEnvConfig } from '../utils/visualforge-env';
 import {
   consumptionLayerDevSummaryQuery,
@@ -225,12 +225,14 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
 
   test.beforeAll(async () => {
     db = await createDatabricksClient();
-    api = await createApiClientForRole('site-admin');
+    const { email, password } = envConfig;
+    console.log(`[Auth] Logging in as ${email} (${environment})`);
+    api = await createApiClientForCredentials(email, password);
   });
 
   test.afterAll(async () => {
-    await db.close();
-    await api.cleanup();
+    await db?.close();
+    await api?.cleanup();
   });
 
   test('Smoke: Databricks connectivity', async () => {
