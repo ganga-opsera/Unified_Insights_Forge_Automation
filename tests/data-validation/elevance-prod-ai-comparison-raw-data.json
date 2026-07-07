@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "catalog": "elevance_prod",
+    "captured_at": "2026-07-07T09:35:27+00:00",
+    "date_range": {"fromDate": "2026-04-08", "toDate": "2026-07-06"},
+    "dashboard": "AI Code Comparison (concept=ai-comparison)"
+  },
+  "tools": {
+    "distinct_tools_license": [{"ai_assistant_tool_name": "github copilot"}],
+    "distinct_tools_language_model": [{"tool_name": "github copilot"}]
+  },
+  "banner": {
+    "top_language": [
+      {"language": "python", "total_accepted": 732484},
+      {"language": "markdown", "total_accepted": 410741},
+      {"language": "javascript", "total_accepted": 350185},
+      {"language": "typescript", "total_accepted": 342255},
+      {"language": "java", "total_accepted": 335308}
+    ],
+    "overall_summary": {
+      "total_engaged_users": 81361,
+      "total_lines_accepted": 3971569,
+      "total_lines_suggested": 2860927,
+      "overall_acceptance_rate_pct": 138.82
+    },
+    "adoption_rate_from_license": {
+      "total_allocated": 1722,
+      "total_active": 887,
+      "adoption_rate_pct": 51.51
+    }
+  },
+  "adoption": {
+    "adoption_rate_weekly": [
+      {"week_start": "2026-06-01", "allocated": 400, "active": 274, "adoption_rate_pct": 68.50},
+      {"week_start": "2026-06-08", "allocated": 400, "active": 299, "adoption_rate_pct": 74.75},
+      {"week_start": "2026-06-15", "allocated": 401, "active": 309, "adoption_rate_pct": 77.06},
+      {"week_start": "2026-06-22", "allocated": 405, "active": 319, "adoption_rate_pct": 78.77},
+      {"week_start": "2026-06-29", "allocated": 405, "active": 321, "adoption_rate_pct": 79.26},
+      {"week_start": "2026-07-06", "allocated": 402, "active": 225, "adoption_rate_pct": 55.97}
+    ],
+    "adoption_per_org": [
+      {"org_name": "Government-Business-Division-IT", "allocated_licenses": 402, "licenses_active_in_cycle": 225, "licenses_inactive_in_cycle": 177, "adoption_rate_pct": 55.97},
+      {"org_name": "CarelonRx", "allocated_licenses": 344, "licenses_active_in_cycle": 201, "licenses_inactive_in_cycle": 143, "adoption_rate_pct": 58.43},
+      {"org_name": "CSBD-IT", "allocated_licenses": 279, "licenses_active_in_cycle": 102, "licenses_inactive_in_cycle": 177, "adoption_rate_pct": 36.56},
+      {"org_name": "Carelon-Services", "allocated_licenses": 232, "licenses_active_in_cycle": 138, "licenses_inactive_in_cycle": 94, "adoption_rate_pct": 59.48},
+      {"org_name": "Sydney-Enterprise", "allocated_licenses": 184, "licenses_active_in_cycle": 77, "licenses_inactive_in_cycle": 107, "adoption_rate_pct": 41.85},
+      {"org_name": "Clinical-Experience-Engineering", "allocated_licenses": 99, "licenses_active_in_cycle": 44, "licenses_inactive_in_cycle": 55, "adoption_rate_pct": 44.44},
+      {"org_name": "Cloud-Platform-Services", "allocated_licenses": 74, "licenses_active_in_cycle": 52, "licenses_inactive_in_cycle": 22, "adoption_rate_pct": 70.27},
+      {"org_name": "Clinical-UM-Engineering", "allocated_licenses": 69, "licenses_active_in_cycle": 35, "licenses_inactive_in_cycle": 34, "adoption_rate_pct": 50.72},
+      {"org_name": "Sydney-Member-Engineering", "allocated_licenses": 39, "licenses_active_in_cycle": 13, "licenses_inactive_in_cycle": 26, "adoption_rate_pct": 33.33}
+    ]
+  },
+  "matrix": {
+    "model_matrix": [
+      {"model_name": "claude-4.5-sonnet", "total_lines_suggested": 1510612, "total_lines_accepted": 1840109, "total_users": 24892},
+      {"model_name": "gpt-5.3-codex", "total_lines_suggested": 506833, "total_lines_accepted": 937968, "total_users": 23111},
+      {"model_name": "gpt-4.1", "total_lines_suggested": 241665, "total_lines_accepted": 227178, "total_users": 9016},
+      {"model_name": "auto", "total_lines_suggested": 0, "total_lines_accepted": 215407, "total_users": 2108},
+      {"model_name": "claude-4.6-sonnet", "total_lines_suggested": 238397, "total_lines_accepted": 209203, "total_users": 6369},
+      {"model_name": "claude-opus-4.6", "total_lines_suggested": 120844, "total_lines_accepted": 127071, "total_users": 2390},
+      {"model_name": "gpt-5.2-codex", "total_lines_suggested": 14953, "total_lines_accepted": 100234, "total_users": 1178},
+      {"model_name": "unknown", "total_lines_suggested": 62935, "total_lines_accepted": 75522, "total_users": 5402},
+      {"model_name": "gemini-2.5-pro", "total_lines_suggested": 81682, "total_lines_accepted": 72602, "total_users": 1261},
+      {"model_name": "gpt-5-mini", "total_lines_suggested": 18474, "total_lines_accepted": 61473, "total_users": 1006},
+      {"model_name": "gpt-4o", "total_lines_suggested": 20290, "total_lines_accepted": 33881, "total_users": 2871},
+      {"model_name": "claude-opus-4.7", "total_lines_suggested": 30613, "total_lines_accepted": 31632, "total_users": 426},
+      {"model_name": "claude-sonnet-4.5", "total_lines_suggested": 0, "total_lines_accepted": 17041, "total_users": 47},
+      {"model_name": "gpt-5.2", "total_lines_suggested": 7148, "total_lines_accepted": 10180, "total_users": 398},
+      {"model_name": "others", "total_lines_suggested": 6481, "total_lines_accepted": 9432, "total_users": 671},
+      {"model_name": "claude-sonnet-4.6", "total_lines_suggested": 0, "total_lines_accepted": 2312, "total_users": 8},
+      {"model_name": "claude-4.0-sonnet", "total_lines_suggested": 0, "total_lines_accepted": 324, "total_users": 5},
+      {"model_name": "gpt-3.5", "total_lines_suggested": 0, "total_lines_accepted": 0, "total_users": 25},
+      {"model_name": "claude-fable-5", "total_lines_suggested": 0, "total_lines_accepted": 0, "total_users": 17},
+      {"model_name": "gpt-4.0", "total_lines_suggested": 0, "total_lines_accepted": 0, "total_users": 160}
+    ]
+  },
+  "languages": {
+    "top_languages_overall": [
+      {"language": "python", "users": 5918, "lines_accepted": 732484, "lines_suggested": 309965},
+      {"language": "markdown", "users": 3041, "lines_accepted": 410741, "lines_suggested": 32792},
+      {"language": "javascript", "users": 2478, "lines_accepted": 350185, "lines_suggested": 111541},
+      {"language": "typescript", "users": 3742, "lines_accepted": 342255, "lines_suggested": 88863},
+      {"language": "java", "users": 4213, "lines_accepted": 335308, "lines_suggested": 174282},
+      {"language": "sql", "users": 6012, "lines_accepted": 331858, "lines_suggested": 692255},
+      {"language": "c#", "users": 2621, "lines_accepted": 291088, "lines_suggested": 257707},
+      {"language": "json", "users": 5270, "lines_accepted": 138401, "lines_suggested": 167027},
+      {"language": "plaintext", "users": 3824, "lines_accepted": 135735, "lines_suggested": 23966},
+      {"language": "terraform", "users": 1641, "lines_accepted": 130511, "lines_suggested": 50760},
+      {"language": "html", "users": 1749, "lines_accepted": 108925, "lines_suggested": 29710},
+      {"language": "yaml", "users": 2869, "lines_accepted": 83868, "lines_suggested": 180623},
+      {"language": "tsx", "users": 694, "lines_accepted": 74242, "lines_suggested": 22378},
+      {"language": "powershell", "users": 2621, "lines_accepted": 60329, "lines_suggested": 93809},
+      {"language": "jsx", "users": 275, "lines_accepted": 59204, "lines_suggested": 2743}
+    ]
+  },
+  "commits": {
+    "commit_integration": {"total_commits": 2791, "distinct_authors": 74, "copilot_commits": 0}
+  },
+  "engagement": {
+    "chat_vs_ide_from_org_metrics": {"total_ide_active": 19995, "total_chat_active": 12986, "total_engaged": 17707},
+    "user_level_activity_summary": {"ai_tool_name": "github copilot", "distinct_users": 1546, "distinct_orgs": 9, "min_date": "2026-04-08", "max_date": "2026-07-06"}
+  }
+}
