@@ -1,0 +1,323 @@
+{
+  "metadata": {
+    "catalog": "elevance_prod",
+    "databricks_host": "dbc-5dd7481d-cea4.cloud.databricks.com",
+    "captured_at": "2026-07-06T17:45:00Z",
+    "date_range": { "fromDate": "2026-04-07", "toDate": "2026-07-05" },
+    "notes": "Round 3 — Corrected with Bitbucket-specific queries. pipeline_source='bitbucket' (not 'bitbucket_onprem'). AI commit flags use Y/N (not true/false). Copilot JSON uses code_acceptance_activity_count (not total_suggestions_count).",
+    "query_runners": [
+      "elevance-prod-validation-runner.py (Round 1)",
+      "elevance-prod-source-discovery.py (Round 1)",
+      "elevance-prod-bitbucket-validation-runner.py (Round 2)",
+      "elevance-prod-bitbucket-fixup-runner.py (Round 3 — FINAL)"
+    ]
+  },
+
+  "source_tools": {
+    "scm": {
+      "primary": "bitbucket",
+      "pipeline_source_value": "bitbucket",
+      "bitbucket": {
+        "status": "ACTIVE",
+        "raw_prs": 1039,
+        "raw_pr_activities": 3942,
+        "raw_pr_details": 1039,
+        "raw_commits": 2855,
+        "raw_commit_branches": 20570,
+        "raw_repos": 1501,
+        "raw_users": 34332,
+        "consumption_total_rows": 3522,
+        "consumption_unique_commits": 2847,
+        "consumption_unique_prs": 339,
+        "consumption_merged_rows": 2172,
+        "consumption_merged_prs": 325
+      },
+      "github": {
+        "status": "MINIMAL",
+        "raw_commits": 30,
+        "raw_prs": 0,
+        "consumption_rows": 30,
+        "merged_prs": 0,
+        "notes": "Only 30 commits, 0 PRs — likely test/POC, not production"
+      },
+      "gitlab": { "status": "NOT_FOUND" },
+      "bitbucket_cloud": { "status": "NOT_FOUND" }
+    },
+    "ai_tools": {
+      "copilot": {
+        "status": "ACTIVE",
+        "raw_user_metrics_rows": 309804,
+        "raw_seats_rows": 1326519,
+        "licensed_users": 2229,
+        "active_users": 1414,
+        "total_interactions": 2655237,
+        "total_accepted_loc": 20078069,
+        "total_suggestions": 0,
+        "total_acceptances": 0,
+        "acceptance_rate_pct": null,
+        "total_lines_suggested": 0,
+        "total_lines_accepted": 0,
+        "date_range": "2026-05-08 to 2026-07-04",
+        "active_days": 58,
+        "orgs_mapped": 9,
+        "teams": 95,
+        "json_field_mapping": {
+          "interactions": "$.user_initiated_interaction_count",
+          "loc_added": "$.loc_added_sum",
+          "loc_deleted": "$.loc_deleted_sum",
+          "loc_suggested_to_add": "$.loc_suggested_to_add_sum",
+          "loc_suggested_to_delete": "$.loc_suggested_to_delete_sum",
+          "code_acceptance_activity_count": "$.code_acceptance_activity_count",
+          "code_generation_activity_count": "$.code_generation_activity_count",
+          "notes": "Fields total_suggestions_count, total_acceptances_count, total_lines_suggested, total_lines_accepted DO NOT EXIST in this JSON schema. Use code_acceptance_activity_count and loc_suggested_to_add_sum instead."
+        }
+      },
+      "cursor": { "status": "EMPTY", "rows": 0 },
+      "claude": { "status": "TABLE_NOT_FOUND" },
+      "windsurf": { "status": "EMPTY", "rows": 0 },
+      "amazonq": { "status": "EMPTY", "rows": 0 }
+    },
+    "quality_security": {
+      "sonarqube": { "status": "TABLE_NOT_FOUND" },
+      "github_code_scanning": { "status": "EMPTY", "rows": 0 },
+      "github_dependabot": { "status": "EMPTY", "rows": 0 },
+      "github_secret_scanning": { "status": "EMPTY", "rows": 0 }
+    },
+    "cicd": {
+      "github_actions_runs": 57628,
+      "github_actions_workflows": 170428,
+      "github_actions_jobs": 223824,
+      "pipeline_activities": 55651,
+      "jenkins": { "status": "NOT_FOUND" },
+      "azure_devops": { "status": "NOT_FOUND" }
+    },
+    "project_management": {
+      "jira": {
+        "status": "ACTIVE",
+        "issues": 46647,
+        "sprints": 838,
+        "sprint_issues": 840,
+        "boards": 7340,
+        "projects": 8,
+        "issues_hist": 343082
+      }
+    }
+  },
+
+  "consumption_layer": {
+    "commits_prs": {
+      "rows": 3552,
+      "pipeline_source_value": "bitbucket",
+      "has_pipeline_source": true,
+      "has_copilot_commit_flag": true,
+      "has_cursor_commit_flag": true,
+      "has_windsurf_commit_flag": true,
+      "commit_flag_values": "Y/N (string, NOT boolean)",
+      "all_commit_flags_are_N": true,
+      "ai_tool_array_empty": true,
+      "notes": "Uses commit_author (NOT author_email). All AI commit flags are 'N' for ALL rows."
+    },
+    "pull_requests": { "rows": 1064 },
+    "pr_metric_view": {
+      "rows": 103,
+      "is_databricks_metric_view": true,
+      "notes": "Requires MEASURE() function — cannot query with standard SQL aggregation"
+    },
+    "commits_metric_view": {
+      "rows": 309,
+      "is_databricks_metric_view": true,
+      "notes": "Requires MEASURE() function — cannot query with standard SQL aggregation"
+    },
+    "ai_code_assistant_usage_user_level": { "rows": 1299601 },
+    "ai_assistant_language_model_metrics": { "rows": 45940 },
+    "ai_assistant_license_info": {
+      "rows": 288,
+      "sample_orgs": ["CSBD-IT", "Carelon-Services"],
+      "sample_data": {
+        "CSBD-IT": { "allocated": 279, "active": 100, "inactive": 179, "pending_cancellation": 1 },
+        "Carelon-Services_latest": { "allocated": 277, "active": 215, "inactive": 62, "pending_cancellation": 44 }
+      }
+    },
+    "ai_assistant_acceptance_info": {
+      "rows": 2864,
+      "level": "team",
+      "columns": ["ai_assistant_tool_name", "ai_assistant_usage_date", "level", "level_name", "parent_name", "ide_total_acceptances", "ide_total_suggestions", "ide_total_lines_accepted", "ide_total_lines_suggested"],
+      "notes": "level_name contains numeric IDs like '6590189800' and '5100048000' for some teams"
+    },
+    "copilot_contribution_metric_view": { "rows": 1769 },
+    "copilot_org_metrics": { "rows": 504 },
+    "copilot_team_metrics": { "rows": 2360 },
+    "team_members_relation": {
+      "rows": 3120,
+      "columns": ["assignee_login_id", "assignee_login", "team_name", "team_slug", "org_name"],
+      "numeric_team_names_confirmed": true,
+      "sample_numeric_teams": ["6037123000"],
+      "sample_named_teams": ["EHSCDBT-Users", "EHSC-Engineers", "copilot-users"],
+      "sample_orgs": ["Cloud-Platform-Services", "CSBD-IT", "Sydney-Member-Engineering"]
+    }
+  },
+
+  "etl_pipeline_tracing": {
+    "pr_pipeline": {
+      "source_to_stage_raw_bitbucket_prs": 1039,
+      "source_to_stage_raw_bitbucket_pr_details": 1039,
+      "transform_stage_bitbucket_prs": 1064,
+      "base_datasets_pull_requests": 1064,
+      "consumption_commits_prs_all": 3552,
+      "consumption_commits_prs_bitbucket_merged": 325,
+      "notes": "Raw 1,039 → Transform 1,064 (+25, likely deduplication/enrichment) → Base 1,064 → Consumption 325 merged (date-filtered)"
+    },
+    "commit_pipeline": {
+      "source_to_stage_raw_bitbucket_commits": 2855,
+      "transform_stage_bitbucket_commits": 2855,
+      "base_datasets_commits_rest_api": 2885,
+      "consumption_commits_prs_bitbucket": 2847,
+      "notes": "Raw 2,855 → Transform 2,855 → Base 2,885 (+30 GitHub) → Consumption 2,847 (date-filtered unique)"
+    }
+  },
+
+  "merge_status_distribution": {
+    "bitbucket": {
+      "MERGED": { "rows": 2172, "unique_prs": 325 },
+      "NULL_no_pr": { "rows": 1041, "unique_prs": 0 },
+      "OPEN": { "rows": 177, "unique_prs": 21 },
+      "DECLINED": { "rows": 132, "unique_prs": 26 }
+    }
+  },
+
+  "velocity": {
+    "bitbucket_consumption_layer": {
+      "total_prs_merged": 295,
+      "avg_cycle_hours": 18.70,
+      "avg_cycle_days": 0.78,
+      "median_cycle_hours": 0.07,
+      "median_cycle_days": 0.00,
+      "p90_cycle_hours": 27.45,
+      "earliest_merge": "2026-04-07",
+      "latest_merge": "2026-07-03",
+      "notes": "Median ~4 minutes indicates many auto-merges or very fast reviews"
+    },
+    "transform_stage_all_time": {
+      "total_prs": 1064,
+      "merged_prs": 1005,
+      "has_merge_datetime": 1052,
+      "avg_cycle_hours": 7.11,
+      "median_cycle_hours": 0.06,
+      "date_range": "2026-03-23 to 2026-07-06"
+    },
+    "base_datasets_all_time": {
+      "total_prs": 1064,
+      "merged_prs": 1005,
+      "has_merge_datetime": 1052,
+      "avg_cycle_hours": 7.11,
+      "median_cycle_hours": 0.06,
+      "date_range": "2026-03-23 to 2026-07-06"
+    }
+  },
+
+  "deploy_frequency": {
+    "total_merged_prs": 295,
+    "active_merge_days": 69,
+    "calendar_days": 90,
+    "prs_per_day": 3.28,
+    "prs_per_week": 22.94
+  },
+
+  "throughput": {
+    "total_commits": 2300,
+    "unique_committers": 76,
+    "bitbucket_commits": 2837,
+    "github_commits": 30,
+    "earliest_commit": "2026-04-07",
+    "latest_commit": "2026-07-03",
+    "top_developers": [
+      { "developer": "ah22884", "prs_merged": 130, "commits": 257 },
+      { "developer": "af99596", "prs_merged": 59, "commits": 81 },
+      { "developer": "al71664", "prs_merged": 58, "commits": 168 },
+      { "developer": "al71479", "prs_merged": 56, "commits": 106 },
+      { "developer": "am22922", "prs_merged": 43, "commits": 58 },
+      { "developer": "al64774", "prs_merged": 42, "commits": 75 }
+    ]
+  },
+
+  "loc_metrics": {
+    "prs_analyzed": 309,
+    "commits_analyzed": 2300,
+    "total_lines_added": 482081,
+    "total_lines_removed": 193729,
+    "total_lines_modified": 0,
+    "avg_lines_added_per_row": 169.9,
+    "avg_lines_removed_per_row": 68.3,
+    "net_lines": 288352
+  },
+
+  "pr_reviews": {
+    "total_prs": 309,
+    "prs_with_review_state": 298,
+    "approved": 298,
+    "unapproved": 0,
+    "other_state": 0,
+    "approval_rate_pct": 96.4
+  },
+
+  "ai_commit_integration": {
+    "total_commits": 2300,
+    "copilot_commits": 0,
+    "cursor_commits": 0,
+    "windsurf_commits": 0,
+    "cody_commits": 0,
+    "duo_commits": 0,
+    "any_ai_commits": 0,
+    "ai_integration_rate_pct": 0.00,
+    "flag_schema": "Flags use Y/N strings. All 2,837 rows have N for ALL flags.",
+    "notes": "Despite 1,414 active Copilot users and 20M+ LOC accepted, ZERO commits are flagged as AI-assisted. This indicates the ETL commit-tagging pipeline is NOT working for Elevance."
+  },
+
+  "weekly_trend": [
+    { "week": "2026-04-06", "commits": 131, "prs": 55, "authors": 26, "lines_added": 14879 },
+    { "week": "2026-04-13", "commits": 130, "prs": 47, "authors": 19, "lines_added": 33693 },
+    { "week": "2026-04-20", "commits": 161, "prs": 53, "authors": 29, "lines_added": 61707 },
+    { "week": "2026-04-27", "commits": 160, "prs": 51, "authors": 24, "lines_added": 26034 },
+    { "week": "2026-05-04", "commits": 131, "prs": 48, "authors": 22, "lines_added": 27599 },
+    { "week": "2026-05-11", "commits": 131, "prs": 64, "authors": 26, "lines_added": 31495 },
+    { "week": "2026-05-18", "commits": 203, "prs": 67, "authors": 27, "lines_added": 32952 },
+    { "week": "2026-05-25", "commits": 163, "prs": 64, "authors": 25, "lines_added": 22452 },
+    { "week": "2026-06-01", "commits": 210, "prs": 75, "authors": 27, "lines_added": 57821 },
+    { "week": "2026-06-08", "commits": 168, "prs": 58, "authors": 22, "lines_added": 37409 },
+    { "week": "2026-06-15", "commits": 181, "prs": 62, "authors": 24, "lines_added": 60454 },
+    { "week": "2026-06-22", "commits": 243, "prs": 85, "authors": 26, "lines_added": 30580 },
+    { "week": "2026-06-29", "commits": 288, "prs": 85, "authors": 30, "lines_added": 45006 }
+  ],
+
+  "copilot_license_data": {
+    "total_rows": 288,
+    "orgs": [
+      { "org": "CSBD-IT", "allocated": 279, "active": 100, "inactive": 179, "utilization_pct": 35.8 },
+      { "org": "Carelon-Services", "allocated": 277, "active": 215, "inactive": 62, "utilization_pct": 77.6 }
+    ],
+    "notes": "288 rows across multiple orgs and dates. Sample shows varying utilization rates."
+  },
+
+  "copilot_acceptance_data": {
+    "total_rows": 2864,
+    "source": "consumption_layer.ai_assistant_acceptance_info",
+    "level": "team",
+    "sample": [
+      { "team": "EHSC-Admins", "org": "Cloud-Platform-Services", "acceptances": 11, "suggestions": 31, "lines_accepted": 11, "lines_suggested": 31 },
+      { "team": "6590189800", "org": "Sydney-Enterprise", "acceptances": 75, "suggestions": 293, "lines_accepted": 297, "lines_suggested": 1571 },
+      { "team": "5100048000", "org": "Sydney-Member-Engineering", "acceptances": 50, "suggestions": 368, "lines_accepted": 138, "lines_suggested": 1235 }
+    ],
+    "notes": "This is the CORRECT source for acceptance rates, NOT the raw 28-day user metrics JSON"
+  },
+
+  "validation_runner_output_round1": {
+    "Q1_VELOCITY_PR_CYCLE_TIME": { "total_prs_merged": 0, "notes": "WRONG — targeted GitHub PRs. FIXED in Round 3." },
+    "Q2_QUALITY_SONAR_GATE": { "error": "TABLE_NOT_FOUND", "notes": "Correct — SonarQube not integrated" },
+    "Q3_SECURITY_SCAN_RATE": { "error": "TABLE_NOT_FOUND", "notes": "Correct — No security scanning" },
+    "Q4_THROUGHPUT_PRS_MERGED": { "total_prs_merged": 0, "notes": "WRONG — targeted GitHub PRs. FIXED in Round 3." },
+    "Q5_THROUGHPUT_COMMITS": { "error": "UNRESOLVED_COLUMN: author_email", "notes": "WRONG — uses commit_author. FIXED in Round 3." },
+    "Q7_AI_COPILOT_USAGE": { "copilot_users": 1414, "copilot_interactions": 2655237, "copilot_accepted_loc": 20078069 },
+    "Q9_DEPLOY_FREQUENCY": { "total_merged_prs": 0, "notes": "WRONG — targeted GitHub PRs. FIXED in Round 3." },
+    "Q10_AI_COMMIT_INTEGRATION": { "error": "UNRESOLVED_COLUMN: is_cursor_commit", "notes": "WRONG — uses copilot_commit_flag. FIXED in Round 3." }
+  }
+}

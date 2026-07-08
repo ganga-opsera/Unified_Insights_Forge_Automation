@@ -277,13 +277,10 @@ export default async function globalTeardown(): Promise<void> {
     return;
   }
 
-  // Freshness check: results.json must be from this run (≤ 45 min old)
-  const fileMtimeMs = fs.statSync(resultsPath).mtimeMs;
-  const ageMs       = Date.now() - fileMtimeMs;
-  if (ageMs > 45 * 60 * 1000) {
-    console.log(`Slack: results.json is ${Math.round(ageMs / 60_000)} min old — skipping notification`);
-    return;
-  }
+  // Freshness check removed — the run-token guard above is the authoritative
+  // protection against stale/accidental notifications. The JSON reporter can
+  // finish writing results.json after the teardown starts (race condition), so
+  // a time-based check on the file produces false negatives for long runs.
 
   let results: JsonResults;
   try {

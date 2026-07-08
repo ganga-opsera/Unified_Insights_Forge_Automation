@@ -1,0 +1,144 @@
+{
+  "metadata": {
+    "catalog": "elevance_prod",
+    "captured_at": "2026-07-07T09:31:00+00:00",
+    "date_range": {"fromDate": "2026-04-08", "toDate": "2026-07-06"},
+    "dashboard": "AI Code Assistants (concept=github-copilot)"
+  },
+  "schema_discovery": {
+    "table_row_counts": [
+      {"table_name": "copilot_contribution_metric_view", "total_rows": 1783},
+      {"table_name": "ai_code_assistant_usage_user_level", "total_rows": 1299601},
+      {"table_name": "ai_assistant_license_info", "total_rows": 288},
+      {"table_name": "ai_assistant_acceptance_info", "total_rows": 2864},
+      {"table_name": "ai_assistant_language_model_metrics", "total_rows": 45940}
+    ]
+  },
+  "license_adoption": {
+    "total_allocated_licenses": {"total_allocated": 1722},
+    "license_usage_active": [
+      {"usage_date": "2026-06-30", "daily_active": 1321},
+      {"usage_date": "2026-06-29", "daily_active": 1316},
+      {"usage_date": "2026-06-27", "daily_active": 1316},
+      {"usage_date": "2026-06-28", "daily_active": 1316},
+      {"usage_date": "2026-06-26", "daily_active": 1311}
+    ],
+    "license_per_org_latest": [
+      {"org_name": "Government-Business-Division-IT", "copilot_licenses": 402, "inactive_users": 177, "active_users": 225},
+      {"org_name": "CarelonRx", "copilot_licenses": 344, "inactive_users": 143, "active_users": 201},
+      {"org_name": "CSBD-IT", "copilot_licenses": 279, "inactive_users": 177, "active_users": 102},
+      {"org_name": "Carelon-Services", "copilot_licenses": 232, "inactive_users": 94, "active_users": 138},
+      {"org_name": "Sydney-Enterprise", "copilot_licenses": 184, "inactive_users": 107, "active_users": 77},
+      {"org_name": "Clinical-Experience-Engineering", "copilot_licenses": 99, "inactive_users": 55, "active_users": 44},
+      {"org_name": "Cloud-Platform-Services", "copilot_licenses": 74, "inactive_users": 22, "active_users": 52},
+      {"org_name": "Clinical-UM-Engineering", "copilot_licenses": 69, "inactive_users": 34, "active_users": 35},
+      {"org_name": "Sydney-Member-Engineering", "copilot_licenses": 39, "inactive_users": 26, "active_users": 13}
+    ],
+    "allocated_vs_used_monthly": [
+      {"month": "2026-06-01", "allocated": 405, "used": 321},
+      {"month": "2026-07-01", "allocated": 402, "used": 225}
+    ]
+  },
+  "acceptance_rate": {
+    "overall_acceptance_rate": {"total_acceptances": 112515, "total_suggestions": 679435, "acceptance_rate_pct": 16.56},
+    "suggestion_retention_rate": {"total_lines_accepted": 648350, "total_lines_suggested": 3467773, "suggestion_retention_rate_pct": 18.7},
+    "acceptance_rate_weekly": [
+      {"week_start": "2026-05-04", "acceptances": 3746, "suggestions": 18090, "acceptance_rate_pct": 20.71},
+      {"week_start": "2026-05-11", "acceptances": 15559, "suggestions": 93182, "acceptance_rate_pct": 16.7},
+      {"week_start": "2026-05-18", "acceptances": 14290, "suggestions": 83830, "acceptance_rate_pct": 17.05},
+      {"week_start": "2026-05-25", "acceptances": 12887, "suggestions": 81434, "acceptance_rate_pct": 15.83},
+      {"week_start": "2026-06-01", "acceptances": 14328, "suggestions": 96413, "acceptance_rate_pct": 14.86},
+      {"week_start": "2026-06-08", "acceptances": 13793, "suggestions": 86636, "acceptance_rate_pct": 15.92},
+      {"week_start": "2026-06-15", "acceptances": 14942, "suggestions": 93779, "acceptance_rate_pct": 15.93},
+      {"week_start": "2026-06-22", "acceptances": 14866, "suggestions": 91724, "acceptance_rate_pct": 16.21},
+      {"week_start": "2026-06-29", "acceptances": 8104, "suggestions": 36347, "acceptance_rate_pct": 22.30}
+    ],
+    "suggestions_acceptances_weekly": [
+      {"week_start": "2026-05-04", "suggestions": 18090, "acceptances": 3746},
+      {"week_start": "2026-05-11", "suggestions": 93182, "acceptances": 15559},
+      {"week_start": "2026-05-18", "suggestions": 83830, "acceptances": 14290},
+      {"week_start": "2026-05-25", "suggestions": 81434, "acceptances": 12887},
+      {"week_start": "2026-06-01", "suggestions": 96413, "acceptances": 14328},
+      {"week_start": "2026-06-08", "suggestions": 86636, "acceptances": 13793},
+      {"week_start": "2026-06-15", "suggestions": 93779, "acceptances": 14942},
+      {"week_start": "2026-06-22", "suggestions": 91724, "acceptances": 14866},
+      {"week_start": "2026-06-29", "suggestions": 36347, "acceptances": 8104}
+    ]
+  },
+  "lines_of_code": {
+    "total_loc_suggested_accepted": {"total_lines_suggested": 3467773, "total_lines_accepted": 648350},
+    "loc_monthly_trend": [
+      {"month": "2026-05-01", "lines_suggested": 1297222, "lines_accepted": 239411},
+      {"month": "2026-06-01", "lines_suggested": 2006457, "lines_accepted": 380180},
+      {"month": "2026-07-01", "lines_suggested": 164094, "lines_accepted": 28759}
+    ]
+  },
+  "commit_copilot_loc": {
+    "copilot_contribution_totals": {"total_commits": 1400, "total_copilot_commits": 0, "total_developers": 1, "total_copilot_users": 0},
+    "commit_loc_from_commits_prs": {"total_commits": 2791, "distinct_authors": 74}
+  },
+  "developer_activity": {
+    "developer_activity_from_user_level": {"total_active_users": 1546},
+    "developer_activity_from_org_metrics": [
+      {"org_name": "Government-Business-Division-IT", "ide_users": 4278, "chat_users": 3306, "suggestions": 55135, "acceptances": 11468, "lines_suggested": 498757, "lines_accepted": 148290},
+      {"org_name": "CarelonRx", "ide_users": 4231, "chat_users": 3102, "suggestions": 61638, "acceptances": 11026, "lines_suggested": 328043, "lines_accepted": 42984},
+      {"org_name": "CSBD-IT", "ide_users": 3327, "chat_users": 2532, "suggestions": 42027, "acceptances": 7929, "lines_suggested": 258618, "lines_accepted": 36870},
+      {"org_name": "Sydney-Enterprise", "ide_users": 2016, "chat_users": 1629, "suggestions": 25426, "acceptances": 6410, "lines_suggested": 103620, "lines_accepted": 17620},
+      {"org_name": "Carelon-Services", "ide_users": 1823, "chat_users": 1300, "suggestions": 21262, "acceptances": 4333, "lines_suggested": 70913, "lines_accepted": 15552},
+      {"org_name": "Cloud-Platform-Services", "ide_users": 1447, "chat_users": 1053, "suggestions": 56453, "acceptances": 7273, "lines_suggested": 279376, "lines_accepted": 17001},
+      {"org_name": "Clinical-Experience-Engineering", "ide_users": 893, "chat_users": 405, "suggestions": 14604, "acceptances": 3304, "lines_suggested": 37726, "lines_accepted": 7702},
+      {"org_name": "Sydney-Member-Engineering", "ide_users": 807, "chat_users": 616, "suggestions": 9784, "acceptances": 1736, "lines_suggested": 38077, "lines_accepted": 3799},
+      {"org_name": "Clinical-UM-Engineering", "ide_users": 668, "chat_users": 271, "suggestions": 4631, "acceptances": 760, "lines_suggested": 16796, "lines_accepted": 2652}
+    ]
+  },
+  "user_level_metrics": {
+    "user_level_summary": {"total_rows": 1092676, "distinct_users": 1546, "distinct_orgs": 9, "min_date": "2026-04-08", "max_date": "2026-07-06"},
+    "user_level_by_org": [
+      {"org_name": "Government-Business-Division-IT", "active_users": 361},
+      {"org_name": "CarelonRx", "active_users": 309},
+      {"org_name": "Carelon-Services", "active_users": 261},
+      {"org_name": "CSBD-IT", "active_users": 213},
+      {"org_name": "Sydney-Enterprise", "active_users": 157},
+      {"org_name": "Clinical-Experience-Engineering", "active_users": 89},
+      {"org_name": "Cloud-Platform-Services", "active_users": 68},
+      {"org_name": "Clinical-UM-Engineering", "active_users": 58},
+      {"org_name": "Sydney-Member-Engineering", "active_users": 40}
+    ]
+  },
+  "language_model": {
+    "language_model_summary": {"total_rows": 43280, "distinct_languages": 166, "distinct_models": 20},
+    "top_languages_by_loc": [
+      {"language": "python", "lines_accepted": 732484, "lines_suggested": 309965, "engaged_users": 5918},
+      {"language": "markdown", "lines_accepted": 410741, "lines_suggested": 32792, "engaged_users": 3041},
+      {"language": "javascript", "lines_accepted": 350185, "lines_suggested": 111541, "engaged_users": 2478},
+      {"language": "typescript", "lines_accepted": 342255, "lines_suggested": 88863, "engaged_users": 3742},
+      {"language": "java", "lines_accepted": 335308, "lines_suggested": 174282, "engaged_users": 4213},
+      {"language": "sql", "lines_accepted": 331858, "lines_suggested": 692255, "engaged_users": 6012},
+      {"language": "c#", "lines_accepted": 291088, "lines_suggested": 257707, "engaged_users": 2621},
+      {"language": "json", "lines_accepted": 138401, "lines_suggested": 167027, "engaged_users": 5270},
+      {"language": "plaintext", "lines_accepted": 135735, "lines_suggested": 23966, "engaged_users": 3824},
+      {"language": "terraform", "lines_accepted": 130511, "lines_suggested": 50760, "engaged_users": 1641}
+    ],
+    "top_models_by_loc": [
+      {"model_name": "claude-4.5-sonnet", "lines_accepted": 1840109, "lines_suggested": 1510612, "engaged_users": 24892},
+      {"model_name": "gpt-5.3-codex", "lines_accepted": 937968, "lines_suggested": 506833, "engaged_users": 23111},
+      {"model_name": "gpt-4.1", "lines_accepted": 227178, "lines_suggested": 241665, "engaged_users": 9016},
+      {"model_name": "auto", "lines_accepted": 215407, "lines_suggested": 0, "engaged_users": 2108},
+      {"model_name": "claude-4.6-sonnet", "lines_accepted": 209203, "lines_suggested": 238397, "engaged_users": 6369},
+      {"model_name": "claude-opus-4.6", "lines_accepted": 127071, "lines_suggested": 120844, "engaged_users": 2390},
+      {"model_name": "gpt-5.2-codex", "lines_accepted": 100234, "lines_suggested": 14953, "engaged_users": 1178},
+      {"model_name": "unknown", "lines_accepted": 75522, "lines_suggested": 62935, "engaged_users": 5402},
+      {"model_name": "gemini-2.5-pro", "lines_accepted": 72602, "lines_suggested": 81682, "engaged_users": 1261},
+      {"model_name": "gpt-5-mini", "lines_accepted": 61473, "lines_suggested": 18474, "engaged_users": 1006}
+    ]
+  },
+  "team_metrics": {
+    "team_level_summary": [
+      {"team_name": "6590321200", "org_name": "Government-Business-Division-IT", "ide_users": 4094, "chat_users": 3184, "suggestions": 52971, "acceptances": 11131, "lines_suggested": 487984, "lines_accepted": 145203},
+      {"team_name": "6590317200", "org_name": "CarelonRx", "ide_users": 4008, "chat_users": 3017, "suggestions": 60071, "acceptances": 10890, "lines_suggested": 310459, "lines_accepted": 41286},
+      {"team_name": "6590189800", "org_name": "Sydney-Enterprise", "ide_users": 1807, "chat_users": 1520, "suggestions": 24217, "acceptances": 6151, "lines_suggested": 96508, "lines_accepted": 16520},
+      {"team_name": "5570171500", "org_name": "Carelon-Services", "ide_users": 1508, "chat_users": 799, "suggestions": 12642, "acceptances": 3399, "lines_suggested": 85927, "lines_accepted": 37462},
+      {"team_name": "6590215400", "org_name": "Cloud-Platform-Services", "ide_users": 1238, "chat_users": 987, "suggestions": 55010, "acceptances": 7199, "lines_suggested": 266777, "lines_accepted": 16067}
+    ]
+  }
+}
