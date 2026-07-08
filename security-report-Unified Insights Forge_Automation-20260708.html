@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Security Scan Report — Unified Insights Forge_Automation</title>
+<style>
+  :root {
+    --critical: #dc2626; --critical-bg: #fef2f2; --critical-border: #fca5a5;
+    --high: #ea580c; --high-bg: #fff7ed; --high-border: #fdba74;
+    --medium: #d97706; --medium-bg: #fffbeb; --medium-border: #fcd34d;
+    --low: #16a34a; --low-bg: #f0fdf4; --low-border: #86efac;
+    --info: #2563eb; --info-bg: #eff6ff; --info-border: #93c5fd;
+    --opsera: #6D28D9; --opsera-dark: #4C1D95; --opsera-light: #EDE9FE;
+    --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --bg: #f8fafc;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+  /* ── Header ─────────────────────────────────────── */
+  .header { background: linear-gradient(135deg, var(--opsera-dark) 0%, var(--opsera) 100%); color: #fff; padding: 2.5rem 2rem 2rem; }
+  .header-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; flex-wrap: wrap; }
+  .header-brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .header-brand svg { width: 32px; height: 32px; }
+  .header-brand span { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.05em; opacity: 0.9; }
+  .header h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .header-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .header-meta span { font-size: 0.85rem; opacity: 0.85; display: flex; align-items: center; gap: 0.3rem; }
+
+  /* ── Risk Score Ring ─────────────────────────────── */
+  .risk-section { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+  .risk-card { background: #fff; border-radius: 1rem; border: 1px solid var(--border); padding: 2rem; display: flex; gap: 2.5rem; align-items: center; flex-wrap: wrap; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .risk-ring { position: relative; flex-shrink: 0; }
+  .risk-ring svg { width: 160px; height: 160px; transform: rotate(-90deg); }
+  .risk-ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .risk-ring-label .score { font-size: 2rem; font-weight: 800; color: var(--opsera); }
+  .risk-ring-label .label { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .risk-details { flex: 1; min-width: 240px; }
+  .risk-details h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .risk-details .risk-level { font-size: 0.9rem; font-weight: 700; color: var(--high); margin-bottom: 1rem; }
+  .severity-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+  .severity-card { border-radius: 0.5rem; padding: 0.75rem 1rem; text-align: center; border: 1px solid; }
+  .severity-card.critical { background: var(--critical-bg); border-color: var(--critical-border); }
+  .severity-card.high { background: var(--high-bg); border-color: var(--high-border); }
+  .severity-card.medium { background: var(--medium-bg); border-color: var(--medium-border); }
+  .severity-card.low { background: var(--low-bg); border-color: var(--low-border); }
+  .severity-card .count { font-size: 1.75rem; font-weight: 800; }
+  .severity-card.critical .count { color: var(--critical); }
+  .severity-card.high .count { color: var(--high); }
+  .severity-card.medium .count { color: var(--medium); }
+  .severity-card.low .count { color: var(--low); }
+  .severity-card .name { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .score-formula { margin-top: 1rem; background: #f1f5f9; border-radius: 0.5rem; padding: 0.75rem 1rem; font-family: monospace; font-size: 0.8rem; color: var(--muted); }
+
+  /* ── Container / Sections ─────────────────────────── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+  .section { background: #fff; border-radius: 1rem; border: 1px solid var(--border); margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.05); overflow: hidden; }
+  .section-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.75rem; }
+  .section-header h2 { font-size: 1.05rem; font-weight: 700; }
+  .section-body { padding: 1.5rem; }
+
+  /* ── Scan Coverage ─────────────────────────────────── */
+  .coverage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+  .coverage-card { border-radius: 0.5rem; border: 1px solid var(--border); padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.75rem; }
+  .coverage-card .icon { font-size: 1.25rem; }
+  .coverage-card .name { font-weight: 600; font-size: 0.9rem; }
+  .coverage-card .status { font-size: 0.8rem; color: var(--muted); }
+  .badge-pass { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: #dcfce7; color: #16a34a; }
+  .badge-warn { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: var(--high-bg); color: var(--high); }
+
+  /* ── Findings ─────────────────────────────────────── */
+  .finding { border-radius: 0.75rem; border: 1px solid; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .finding:last-child { margin-bottom: 0; }
+  .finding.critical { border-color: var(--critical-border); background: var(--critical-bg); }
+  .finding.high { border-color: var(--high-border); background: var(--high-bg); }
+  .finding.medium { border-color: var(--medium-border); background: var(--medium-bg); }
+  .finding.low { border-color: var(--low-border); background: var(--low-bg); }
+  .finding-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .finding-id { font-size: 0.78rem; font-weight: 700; font-family: monospace; background: rgba(255,255,255,.7); padding: 0.1rem 0.5rem; border-radius: 4px; }
+  .finding-title { font-size: 1rem; font-weight: 700; flex: 1; }
+  .severity { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .severity-critical { background: var(--critical); color: #fff; }
+  .severity-high { background: var(--high); color: #fff; }
+  .severity-medium { background: var(--medium); color: #fff; }
+  .severity-low { background: var(--low); color: #fff; }
+  .finding-meta { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.75rem; }
+  .finding-meta code { background: rgba(0,0,0,.06); padding: 0.1rem 0.4rem; border-radius: 3px; font-size: 0.8rem; }
+  .finding p { font-size: 0.9rem; color: var(--text); margin-bottom: 0.5rem; }
+  .remediation-box { background: rgba(255,255,255,.8); border-radius: 0.5rem; padding: 0.75rem 1rem; margin-top: 0.75rem; border: 1px solid rgba(0,0,0,.07); }
+  .remediation-box h4 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--opsera); margin-bottom: 0.5rem; }
+  .remediation-box ol, .remediation-box ul { padding-left: 1.25rem; font-size: 0.85rem; }
+  .remediation-box li { margin-bottom: 0.25rem; }
+
+  /* ── CVE Badge ─────────────────────────────────────── */
+  .cve-badge { display: inline-block; background: #1e293b; color: #fff; font-family: monospace; font-size: 0.78rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; margin-right: 0.4rem; text-decoration: none; }
+  .cve-badge:hover { background: var(--opsera); }
+
+  /* ── STRIDE ─────────────────────────────────────────── */
+  .stride-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+  .stride-card { border-radius: 0.75rem; border: 1px solid var(--border); padding: 1rem; text-align: center; }
+  .stride-card.info-disclosure { border-color: var(--critical-border); background: var(--critical-bg); }
+  .stride-card.tampering { border-color: var(--high-border); background: var(--high-bg); }
+  .stride-card.spoofing { border-color: var(--medium-border); background: var(--medium-bg); }
+  .stride-card.denial-of-service { border-color: #c084fc; background: #faf5ff; }
+  .stride-card.elevation { border-color: #f9a8d4; background: #fdf2f8; }
+  .stride-card.repudiation { border-color: var(--low-border); background: var(--low-bg); }
+  .stride-icon { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  .stride-name { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .stride-count { font-size: 1.5rem; font-weight: 800; margin: 0.2rem 0; }
+  .stride-desc { font-size: 0.72rem; color: var(--muted); }
+  .stride-detail { border: 1px solid var(--border); border-radius: 0.5rem; margin-bottom: 0.75rem; overflow: hidden; }
+  .stride-detail summary { cursor: pointer; padding: 0.75rem 1rem; font-weight: 600; font-size: 0.9rem; background: #f8fafc; }
+  .stride-detail > div { padding: 1rem; }
+  .stride-threat { background: #fff; border-radius: 0.5rem; border: 1px solid var(--border); padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+  .stride-threat:last-child { margin-bottom: 0; }
+  .threat-asset { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.25rem; }
+  .threat-title { font-weight: 700; margin-bottom: 0.35rem; }
+  .threat-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .countermeasure-badge { display: inline-block; background: var(--opsera-light); color: var(--opsera-dark); font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; }
+
+  /* ── Quick Wins / Sprint ─────────────────────────────── */
+  .wins-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .wins-table th { text-align: left; padding: 0.6rem 0.75rem; background: var(--bg); border-bottom: 2px solid var(--border); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .wins-table td { padding: 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .wins-table tr:last-child td { border-bottom: none; }
+  .effort-badge { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: var(--opsera-light); color: var(--opsera-dark); }
+
+  /* ── Footer ─────────────────────────────────────────── */
+  .footer { text-align: center; padding: 2rem 1rem; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border); background: #fff; }
+  .footer a { color: var(--opsera); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="header-brand">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="8" fill="rgba(255,255,255,.15)"/>
+          <path d="M20 8 L32 14 L32 26 L20 32 L8 26 L8 14 Z" stroke="white" stroke-width="2" fill="none"/>
+          <circle cx="20" cy="20" r="5" fill="white"/>
+        </svg>
+        <span>OPSERA SECURITY SCAN</span>
+      </div>
+      <h1>Security Audit Report</h1>
+      <div class="header-meta">
+        <span>📁 Unified Insights Forge_Automation</span>
+        <span>🔍 Scan Type: Full</span>
+        <span>🎯 Threshold: All</span>
+        <span>📅 July 8, 2026</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ RISK SCORE ══════════════ -->
+<div class="risk-section" id="risk-score">
+  <div class="risk-card">
+    <div class="risk-ring">
+      <svg viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="70" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+        <!-- dash_offset = 440 × (1 − 68.3/100) = 440 × 0.317 = 139.5 -->
+        <circle cx="80" cy="80" r="70" fill="none" stroke="#ea580c" stroke-width="12"
+          stroke-dasharray="440" stroke-dashoffset="139.5" stroke-linecap="round"/>
+      </svg>
+      <div class="risk-ring-label">
+        <span class="score">68.3</span>
+        <span class="label">/ 100</span>
+      </div>
+    </div>
+    <div class="risk-details">
+      <h2>Risk Assessment</h2>
+      <div class="risk-level">⚠️ HIGH RISK</div>
+      <div class="severity-cards">
+        <div class="severity-card critical"><div class="count">4</div><div class="name">Critical</div></div>
+        <div class="severity-card high"><div class="count">4</div><div class="name">High</div></div>
+        <div class="severity-card medium"><div class="count">2</div><div class="name">Medium</div></div>
+        <div class="severity-card low"><div class="count">0</div><div class="name">Low</div></div>
+      </div>
+      <div class="score-formula">
+        Score = min(100, round(log₁₀((4×100) + (4×30) + (2×10) + (0×3) + 1) × 25))<br>
+               = min(100, round(log₁₀(541) × 25))<br>
+               = min(100, round(2.733 × 25)) = <strong>68.3</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ══════════════ SCAN COVERAGE ══════════════ -->
+<div class="section" id="scan-coverage">
+  <div class="section-header">
+    <span>📊</span><h2>Scan Coverage</h2>
+  </div>
+  <div class="section-body">
+    <div class="coverage-grid">
+      <div class="coverage-card">
+        <span class="icon">🔑</span>
+        <div>
+          <div class="name">Gitleaks</div>
+          <div class="status">Secrets · 4 findings</div>
+          <span class="badge-warn">4 FOUND</span>
+        </div>
+      </div>
+      <div class="coverage-card">
+        <span class="icon">🔬</span>
+        <div>
+          <div class="name">Semgrep</div>
+          <div class="status">SAST · 5 findings*</div>
+          <span class="badge-warn">5 FOUND</span>
+        </div>
+      </div>
+      <div class="coverage-card">
+        <span class="icon">📦</span>
+        <div>
+          <div class="name">Grype</div>
+          <div class="status">Dependencies · 3 findings</div>
+          <span class="badge-warn">3 FOUND</span>
+        </div>
+      </div>
+      <div class="coverage-card">
+        <span class="icon">📋</span>
+        <div>
+          <div class="name">npm audit</div>
+          <div class="status">Packages · 3 findings</div>
+          <span class="badge-warn">3 FOUND</span>
+        </div>
+      </div>
+      <div class="coverage-card">
+        <span class="icon">🏗️</span>
+        <div>
+          <div class="name">Checkov</div>
+          <div class="status">IaC/Secrets · 5 findings</div>
+          <span class="badge-warn">5 FOUND</span>
+        </div>
+      </div>
+      <div class="coverage-card">
+        <span class="icon">🐳</span>
+        <div>
+          <div class="name">Hadolint</div>
+          <div class="status">No project Dockerfiles</div>
+          <span class="badge-pass">N/A</span>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:.75rem">* Semgrep findings include detections in scan output files (gitleaks-report.json) and HTML report files — review for false positives.</p>
+  </div>
+</div>
+
+<!-- ══════════════ EXECUTIVE SUMMARY ══════════════ -->
+<div class="section" id="executive-summary">
+  <div class="section-header"><span>📋</span><h2>Executive Summary</h2></div>
+  <div class="section-body">
+    <p>The <strong>Unified Insights Forge_Automation</strong> repository scored <strong style="color:var(--high)">68.3/100 (High Risk)</strong>. The scan identified <strong>4 critical</strong> secret leaks in the repository — Slack webhook URLs, Slack bot tokens, and a generic API key committed directly in <code>.env</code> and a script file. These credentials should be <strong>rotated immediately</strong>. Additionally, <strong>2 high-severity CVEs</strong> in the <code>thrift</code> package (used transitively by <code>@databricks/sql</code>) expose the project to Path Traversal and Uncontrolled Recursion attacks. Test reports containing JWT tokens are also committed to the repository.</p>
+    <br/>
+    <table class="wins-table">
+      <thead><tr><th>Category</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><td>Secrets (Gitleaks)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>4</td></tr>
+        <tr><td>Dependencies (Grype/npm)</td><td>0</td><td>3</td><td>1</td><td>0</td><td>4</td></tr>
+        <tr><td>SAST (Semgrep)</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1 (JWT tokens in reports)</td></tr>
+        <tr><td>IaC/Secrets (Checkov)</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1 (B64 in package.json)</td></tr>
+        <tr><td><strong>TOTAL</strong></td><td><strong>4</strong></td><td><strong>4</strong></td><td><strong>2</strong></td><td><strong>0</strong></td><td><strong>10</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ CRITICAL FINDINGS ══════════════ -->
+<div class="section" id="findings-secrets">
+  <div class="section-header"><span>🔴</span><h2>Critical Findings — Secrets</h2></div>
+  <div class="section-body">
+
+    <div class="finding critical">
+      <div class="finding-header">
+        <span class="finding-id">C-1</span>
+        <span class="severity severity-critical">Critical</span>
+        <span class="finding-title">Slack Webhook URL Exposed in .env</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Gitleaks</span>
+        <span>Rule: <code>slack-webhook-url</code></span>
+        <span>File: <code>.env:77</code></span>
+      </div>
+      <p>A Slack Webhook URL is committed to the repository. Anyone with read access can post arbitrary messages to your <code>#insights-playwright-execution-notification</code> channel, enabling spam, phishing, or information injection attacks.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li><strong>Immediately rotate</strong> at api.slack.com/apps → your app → Incoming Webhooks → Revoke.</li>
+          <li>Move the new URL to GitHub Actions Secrets or a secrets manager.</li>
+          <li>Reference via <code>process.env.SLACK_WEBHOOK_URL</code> at runtime.</li>
+          <li>Ensure <code>.env</code> is in <code>.gitignore</code> (use <code>.env.example</code> with placeholder values).</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="finding critical">
+      <div class="finding-header">
+        <span class="finding-id">C-2</span>
+        <span class="severity severity-critical">Critical</span>
+        <span class="finding-title">Generic API Key Exposed in .env</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Gitleaks</span>
+        <span>Rule: <code>generic-api-key</code></span>
+        <span>File: <code>.env:72</code></span>
+      </div>
+      <p>A high-entropy generic API key was detected. The target service is unknown — this could be a third-party service token, cloud provider key, or internal API credential that would allow unauthorized access if exposed.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li>Identify the service this key belongs to and <strong>revoke/rotate it immediately</strong>.</li>
+          <li>Audit service access logs for unauthorized usage.</li>
+          <li>Inject via secrets manager at CI/CD runtime — never commit to source control.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="finding critical">
+      <div class="finding-header">
+        <span class="finding-id">C-3</span>
+        <span class="severity severity-critical">Critical</span>
+        <span class="finding-title">Slack Bot Token in .env</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Gitleaks</span>
+        <span>Rule: <code>slack-bot-token</code></span>
+        <span>File: <code>.env:78</code></span>
+      </div>
+      <p>A Slack Bot OAuth token (<code>REDACTED_SLACK_TOKEN****</code>) is hardcoded in <code>.env</code>. This token can be used to impersonate the bot — reading Slack messages, joining channels, uploading files, and exfiltrating workspace data.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li><strong>Revoke immediately</strong> at api.slack.com/apps → OAuth &amp; Permissions → Revoke All Tokens.</li>
+          <li>Generate a new token and store it in GitHub Actions Secrets: <code>SLACK_BOT_TOKEN</code>.</li>
+          <li>Reference as <code>process.env.SLACK_BOT_TOKEN</code> in all scripts.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="finding critical">
+      <div class="finding-header">
+        <span class="finding-id">C-4</span>
+        <span class="severity severity-critical">Critical</span>
+        <span class="finding-title">Slack Bot Token Hardcoded in Script</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Gitleaks</span>
+        <span>Rule: <code>slack-bot-token</code></span>
+        <span>File: <code>scripts/test-slack-upload.js:10</code></span>
+      </div>
+      <p>A Slack Bot token is hardcoded directly in a JavaScript source file. Debug/test scripts should never contain real credentials.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li>Revoke this token (check if it is the same as C-3; if different, revoke separately).</li>
+          <li>Replace the hardcoded value with <code>process.env.SLACK_BOT_TOKEN</code>.</li>
+          <li>Delete or move <code>test-slack-upload.js</code> outside the tracked git tree if it's only for debugging.</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ HIGH FINDINGS ══════════════ -->
+<div class="section" id="findings-dependencies">
+  <div class="section-header"><span>🟠</span><h2>High Findings — Dependencies &amp; Exposed Tokens</h2></div>
+  <div class="section-body">
+
+    <div class="finding high">
+      <div class="finding-header">
+        <span class="finding-id">H-1</span>
+        <span class="severity severity-high">High</span>
+        <span class="finding-title">Uncontrolled Recursion — Apache Thrift</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Grype / npm audit</span>
+        <a class="cve-badge" href="https://github.com/advisories/GHSA-r67j-r569-jrwp" target="_blank">GHSA-r67j-r569-jrwp</a>
+        <span>Package: <code>thrift@0.16.0</code> (via <code>@databricks/sql</code>)</span>
+      </div>
+      <p>A malformed Thrift message can trigger unbounded recursive processing, causing a stack overflow and Denial of Service. Affects the Databricks SQL connector used in API validation tests.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li>Upgrade <code>@databricks/sql</code> to a version that depends on <code>thrift &gt;= 0.21.0</code>.</li>
+          <li>As an interim fix, add to <code>package.json</code>: <code>"overrides": {"thrift": "&gt;=0.21.0"}</code></li>
+          <li>Run <code>npm audit fix</code> after upgrading.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="finding high">
+      <div class="finding-header">
+        <span class="finding-id">H-2</span>
+        <span class="severity severity-high">High</span>
+        <span class="finding-title">Path Traversal &amp; HTTP Splitting — Apache Thrift</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Grype / npm audit</span>
+        <a class="cve-badge" href="https://github.com/advisories/GHSA-526f-jxpj-jmg2" target="_blank">GHSA-526f-jxpj-jmg2</a>
+        <span>Package: <code>thrift@0.16.0</code> (via <code>@databricks/sql</code>)</span>
+      </div>
+      <p>Apache Thrift is vulnerable to Path Traversal, HTTP Request/Response Splitting, and Uncontrolled Resource Consumption — potentially leading to data leakage, cache poisoning, or server crashes.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <p>Same as H-1 — upgrade <code>@databricks/sql</code> to a version using patched <code>thrift</code>.</p>
+      </div>
+    </div>
+
+    <div class="finding high">
+      <div class="finding-header">
+        <span class="finding-id">H-3</span>
+        <span class="severity severity-high">High</span>
+        <span class="finding-title">JWT Session Tokens in Committed HTML Reports</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Semgrep</span>
+        <span>Rule: <code>detected-jwt-token</code></span>
+        <span>Files: <code>reports/visualforge-login-report-*.html</code>, <code>reports/visualforge-side-navigation-report-*.html</code></span>
+      </div>
+      <p>Full JWT bearer tokens from authenticated test sessions are captured and stored in HTML report files committed to the repository. If these sessions have not expired, the tokens could be used to impersonate authenticated users against the Opsera Insights application.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li><strong>Check immediately</strong> if the captured JWTs are still valid — force-logout those sessions if so.</li>
+          <li>Add <code>reports/</code> to <code>.gitignore</code> to prevent future HTML reports from being committed.</li>
+          <li>Mask or redact authorization header values in the HTML report generation code (<code>visualforge-test-utils.ts</code>).</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="finding high">
+      <div class="finding-header">
+        <span class="finding-id">H-4</span>
+        <span class="severity severity-high">High</span>
+        <span class="finding-title">All @databricks/sql Versions — Transitive Thrift Vulnerability</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: npm audit</span>
+        <span>Package: <code>@databricks/sql@*</code></span>
+      </div>
+      <p>All current versions of <code>@databricks/sql</code> inherit the Thrift vulnerabilities (H-1, H-2). The entire Databricks SQL connector surface is effectively flagged as high-severity.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li>Monitor the <a href="https://www.npmjs.com/package/@databricks/sql" target="_blank">@databricks/sql</a> release feed for a patched version.</li>
+          <li>Use <code>"overrides": {"thrift": "^0.22.0"}</code> in <code>package.json</code> as interim mitigation.</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ MEDIUM FINDINGS ══════════════ -->
+<div class="section" id="findings-sast">
+  <div class="section-header"><span>🟡</span><h2>Medium Findings</h2></div>
+  <div class="section-body">
+
+    <div class="finding medium">
+      <div class="finding-header">
+        <span class="finding-id">M-1</span>
+        <span class="severity severity-medium">Medium</span>
+        <span class="finding-title">Buffer Bounds Check Missing — uuid@9.0.1</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Grype / npm audit</span>
+        <a class="cve-badge" href="https://github.com/advisories/GHSA-w5hq-g745-h8pq" target="_blank">GHSA-w5hq-g745-h8pq</a>
+        <span>Package: <code>uuid@9.0.1</code></span>
+      </div>
+      <p>The <code>uuid</code> package is missing a buffer bounds check in UUID v3/v5/v6 generation when a <code>buf</code> argument is provided. This could result in a buffer over-read if an attacker can control the buffer argument.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol><li>Run <code>npm install uuid@latest</code> (requires <code>&gt;= 11.1.1</code>).</li></ol>
+      </div>
+    </div>
+
+    <div class="finding medium">
+      <div class="finding-header">
+        <span class="finding-id">M-2</span>
+        <span class="severity severity-medium">Medium</span>
+        <span class="finding-title">Base64 High-Entropy String in package.json</span>
+      </div>
+      <div class="finding-meta">
+        <span>Tool: Checkov</span>
+        <span>Rule: <code>CKV_SECRET_6</code></span>
+        <span>File: <code>package.json</code></span>
+      </div>
+      <p>Checkov detected a high-entropy Base64-encoded string inside <code>package.json</code> that may be a secret, credential, or access token embedded in a dependency reference or configuration value.</p>
+      <div class="remediation-box">
+        <h4>Remediation</h4>
+        <ol>
+          <li>Review <code>package.json</code> for any embedded credentials or tokens.</li>
+          <li>If the string is a legitimate value (e.g., a lock-file integrity hash), add a Checkov suppression comment.</li>
+          <li>If it is a secret, remove it and inject via environment variable.</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ STRIDE ANALYSIS ══════════════ -->
+<div class="section" id="stride-analysis">
+  <div class="section-header"><span>🛡️</span><h2>STRIDE Threat Analysis</h2></div>
+  <div class="section-body">
+    <div class="stride-grid">
+      <div class="stride-card spoofing">
+        <div class="stride-icon">🎭</div>
+        <div class="stride-name">Spoofing</div>
+        <div class="stride-count">1</div>
+        <div class="stride-desc">HTTP request forgery via Thrift splitting</div>
+      </div>
+      <div class="stride-card tampering">
+        <div class="stride-icon">✏️</div>
+        <div class="stride-name">Tampering</div>
+        <div class="stride-count">2</div>
+        <div class="stride-desc">Path traversal &amp; HTTP response splitting</div>
+      </div>
+      <div class="stride-card repudiation">
+        <div class="stride-icon">📝</div>
+        <div class="stride-name">Repudiation</div>
+        <div class="stride-count">0</div>
+        <div class="stride-desc">No repudiation threats identified</div>
+      </div>
+      <div class="stride-card info-disclosure">
+        <div class="stride-icon">🔓</div>
+        <div class="stride-name">Info Disclosure</div>
+        <div class="stride-count">6</div>
+        <div class="stride-desc">Secrets, tokens, JWTs in committed files</div>
+      </div>
+      <div class="stride-card denial-of-service">
+        <div class="stride-icon">🚫</div>
+        <div class="stride-name">Denial of Service</div>
+        <div class="stride-count">1</div>
+        <div class="stride-desc">Thrift uncontrolled recursion / stack overflow</div>
+      </div>
+      <div class="stride-card elevation">
+        <div class="stride-icon">⬆️</div>
+        <div class="stride-name">Elevation of Privilege</div>
+        <div class="stride-count">1</div>
+        <div class="stride-desc">Path traversal enabling file system access</div>
+      </div>
+    </div>
+
+    <details class="stride-detail" open>
+      <summary>I — Information Disclosure (6 threats)</summary>
+      <div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: Slack Integration</div>
+          <div class="threat-title">Slack Webhook URL &amp; Bot Tokens in .env (C-1, C-3, C-4)</div>
+          <p>Three separate Slack credentials committed to the repository allow any repo reader to post to Slack channels or impersonate the bot, leaking internal workflow data.</p>
+          <div class="threat-controls">
+            <span class="severity severity-critical">critical</span>
+            <span class="countermeasure-badge">Fix: Rotate credentials + move to secrets manager</span>
+          </div>
+        </div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: Third-party API</div>
+          <div class="threat-title">Generic API Key in .env (C-2)</div>
+          <p>An unidentified API key committed to git. Could allow unauthorized access to a cloud service, data store, or external API.</p>
+          <div class="threat-controls">
+            <span class="severity severity-critical">critical</span>
+            <span class="countermeasure-badge">Fix: Identify, revoke, and rotate</span>
+          </div>
+        </div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: User Authentication Sessions</div>
+          <div class="threat-title">JWT Tokens in HTML Test Reports (H-3)</div>
+          <p>Full bearer tokens from authenticated test sessions captured in HTML reports and committed. If the sessions haven't expired, these tokens can replay attacks against the Insights platform.</p>
+          <div class="threat-controls">
+            <span class="severity severity-high">high</span>
+            <span class="countermeasure-badge">Fix: Add reports/ to .gitignore + redact tokens in report generation</span>
+          </div>
+        </div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: package.json configuration</div>
+          <div class="threat-title">Base64 High-Entropy String (M-2)</div>
+          <p>Checkov flagged a high-entropy B64 string that may encode a secret value.</p>
+          <div class="threat-controls">
+            <span class="severity severity-medium">medium</span>
+            <span class="countermeasure-badge">Fix: Audit and remove or suppress if legitimate</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="stride-detail">
+      <summary>T — Tampering (2 threats)</summary>
+      <div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: Databricks SQL Connector</div>
+          <div class="threat-title">Path Traversal in Apache Thrift (H-2)</div>
+          <p>The GHSA-526f-jxpj-jmg2 vulnerability allows an attacker to read files outside the intended directory via crafted Thrift messages, and to inject malicious content into HTTP responses via header splitting.</p>
+          <div class="threat-controls">
+            <span class="severity severity-high">high</span>
+            <span class="countermeasure-badge">Fix: Upgrade @databricks/sql or override thrift version</span>
+          </div>
+        </div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: HTTP Request Pipeline</div>
+          <div class="threat-title">HTTP Request/Response Splitting (H-2)</div>
+          <p>Thrift's HTTP transport is vulnerable to response splitting, allowing an attacker to inject additional HTTP responses, leading to cache poisoning or cross-site scripting via proxy cache.</p>
+          <div class="threat-controls">
+            <span class="severity severity-high">high</span>
+            <span class="countermeasure-badge">Fix: Same as H-2 — upgrade thrift</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="stride-detail">
+      <summary>D — Denial of Service (1 threat)</summary>
+      <div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: Test Runner / Databricks Connector</div>
+          <div class="threat-title">Uncontrolled Recursion in Apache Thrift (H-1)</div>
+          <p>GHSA-r67j-r569-jrwp enables a malformed Thrift message to cause unbounded recursive processing, exhausting the call stack and crashing the Node.js process. This would interrupt test execution and could be exploited by a MITM attacker during Databricks SQL calls.</p>
+          <div class="threat-controls">
+            <span class="severity severity-high">high</span>
+            <span class="countermeasure-badge">Fix: Upgrade thrift to &gt;= 0.21.0</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="stride-detail">
+      <summary>E — Elevation of Privilege (1 threat)</summary>
+      <div>
+        <div class="stride-threat">
+          <div class="threat-asset">Asset: Server File System</div>
+          <div class="threat-title">Path Traversal via Thrift (H-2)</div>
+          <p>The path traversal vulnerability in Thrift could allow an attacker to read sensitive server-side files (e.g., <code>/etc/passwd</code>, application configs) outside the intended scope, escalating from application-level to file system access.</p>
+          <div class="threat-controls">
+            <span class="severity severity-high">high</span>
+            <span class="countermeasure-badge">Fix: Upgrade @databricks/sql to patched thrift version</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<!-- ══════════════ QUICK WINS ══════════════ -->
+<div class="section" id="quick-wins">
+  <div class="section-header"><span>⚡</span><h2>Quick Wins — Fix This Sprint</h2></div>
+  <div class="section-body">
+    <table class="wins-table">
+      <thead><tr><th>#</th><th>Finding</th><th>Action</th><th>Effort</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>C-1, C-2, C-3</strong> — Secrets in .env</td>
+          <td>Rotate all credentials → move to GitHub Actions Secrets → ensure <code>.env</code> is gitignored</td>
+          <td><span class="effort-badge">~1h</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>C-4</strong> — Bot token in script</td>
+          <td>Replace hardcoded value with <code>process.env.SLACK_BOT_TOKEN</code> in <code>test-slack-upload.js</code></td>
+          <td><span class="effort-badge">~30m</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>H-3</strong> — JWTs in HTML reports</td>
+          <td>Add <code>reports/</code> to <code>.gitignore</code>; check/invalidate exposed sessions</td>
+          <td><span class="effort-badge">~30m</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>M-1</strong> — uuid vulnerability</td>
+          <td><code>npm install uuid@latest</code></td>
+          <td><span class="effort-badge">~15m</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ NEXT QUARTER ══════════════ -->
+<div class="section" id="plan-next-quarter">
+  <div class="section-header"><span>📅</span><h2>Plan — Next Quarter</h2></div>
+  <div class="section-body">
+    <table class="wins-table">
+      <thead><tr><th>#</th><th>Finding</th><th>Action</th><th>Effort</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>H-1, H-2, H-4</strong> — Thrift CVEs via @databricks/sql</td>
+          <td>Monitor for patched <code>@databricks/sql</code> release; apply <code>npm overrides</code> as interim mitigation</td>
+          <td><span class="effort-badge">~2h</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>M-2</strong> — Base64 in package.json</td>
+          <td>Audit value, remove if credential, suppress if legitimate configuration</td>
+          <td><span class="effort-badge">~1h</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>All secrets (systemic)</td>
+          <td>Migrate to a proper secrets management solution (GitHub Secrets, HashiCorp Vault, or AWS Secrets Manager) with automated rotation</td>
+          <td><span class="effort-badge">~1 day</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>JWT tokens in reports (systemic)</td>
+          <td>Add automated token redaction/masking to <code>visualforge-test-utils.ts</code> report generation before writing HTML</td>
+          <td><span class="effort-badge">~2h</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  Generated by <a href="https://agent.opsera.ai/agents">Opsera Security Scan Agent</a> &nbsp;·&nbsp;
+  Unified Insights Forge_Automation &nbsp;·&nbsp; July 8, 2026 &nbsp;·&nbsp;
+  Risk Score: <strong>68.3/100 (High Risk)</strong>
+</div>
+</body>
+</html>
