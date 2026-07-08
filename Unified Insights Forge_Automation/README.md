@@ -32,7 +32,7 @@ This repository contains three categories of automated tests:
 |---|---|---|
 | **UI Tests** | Playwright (browser) | Login flows, sidebar navigation, RBAC role validation, persona/concept view tab validation, date filters, Mapping Studio, ETL control |
 | **API Tests** | Playwright `APIRequestContext` (headless) | Service health checks, auth/entitlements, dashboard data, mapping filters, saved views/filters CRUD, notifications, integrations |
-| **Data Validation** | Playwright + Databricks SQL | Full-stack data pipeline validation: Raw Databricks → ETL → API → UI comparison for Tokenomics and DVI |
+| **Data Validation** | Playwright + Databricks SQL | Full-stack data pipeline validation: Raw Databricks → ETL → API → UI comparison for Tokenomics, DVI, Persona Leadership, and AI Code Comparison |
 
 All categories share the same environment config, RBAC credentials, and reporting infrastructure.
 
@@ -141,6 +141,8 @@ Full-stack data pipeline validation that compares **Raw Databricks SQL** → **A
 |---|---|
 | `data-validation/tokenomics-data-validation.spec.ts` | Commits, LOC, PRs, Cycle Time, Jira Issues, Features Shipped, AI Tokens, AI Tab Completions, AI-Assisted Commits, AI Tool Requests — per developer (top 10) |
 | `data-validation/dvi-data-validation.spec.ts` | DVI 5 dimensions (Velocity, Quality, Security, Throughput, Impact), AI Tooling LOC (Cursor+Copilot+Claude), individual developer scores, DVI projection |
+| `data-validation/persona-leadership-data-validation.spec.ts` | Leadership (CxO) persona: Deployment Frequency, LTFC, CFR, MTTR, Capitalization Rate, Say-Do Ratio, P0 Incidents, AI Adoption — full-page scrolling screenshots |
+| `data-validation/ai-code-comparison-data-validation.spec.ts` | AI Code Comparison E2E: Banner, Leaderboard, Scoreboard, Adoption Rate, LOC Acceptance, Commit Integration, Matrix, Language Distribution per tool — full-page scrolling screenshots |
 
 **Additional `.env` variables required for Data Validation:**
 
@@ -258,7 +260,23 @@ VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/dvi-data-validat
 # Run in UAT environment
 VISUAL_FORGE_ENV=uat DATABRICKS_CATALOG=opsera_uat npx playwright test tests/data-validation/dvi-data-validation.spec.ts --project=chromium --trace=off
 
-# ── Run Both Validation Suites ────────────────────────────────────
+# ── Persona Leadership Data Validation ────────────────────────────
+
+# Run in TEST environment
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/persona-leadership-data-validation.spec.ts --project=chromium --trace=off
+
+# Run in UAT environment
+VISUAL_FORGE_ENV=uat DATABRICKS_CATALOG=opsera_uat npx playwright test tests/data-validation/persona-leadership-data-validation.spec.ts --project=chromium --trace=off
+
+# ── AI Code Comparison E2E Data Validation ───────────────────────
+
+# Run in TEST environment
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/ai-code-comparison-data-validation.spec.ts --project=chromium --trace=off
+
+# Run in UAT environment
+VISUAL_FORGE_ENV=uat DATABRICKS_CATALOG=opsera_uat npx playwright test tests/data-validation/ai-code-comparison-data-validation.spec.ts --project=chromium --trace=off
+
+# ── Run All Validation Suites ────────────────────────────────────
 
 VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/ --project=chromium --trace=off
 
@@ -269,6 +287,12 @@ VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/tokenomics-data-
 
 # Only AI Tooling validation from DVI
 VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/dvi-data-validation.spec.ts -g "AI Tooling" --project=chromium --trace=off
+
+# Only Deployment Frequency from Leadership
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/persona-leadership-data-validation.spec.ts -g "Deployment Frequency" --project=chromium --trace=off
+
+# Only Commit Integration from AI Comparison
+VISUAL_FORGE_ENV=test npx playwright test tests/data-validation/ai-code-comparison-data-validation.spec.ts -g "Commit Integration" --project=chromium --trace=off
 ```
 
 > **Note:** Always use `--trace=off` for data validation tests. Trace collection generates large zip files that can cause worker crashes during long-running Databricks queries.
@@ -341,11 +365,16 @@ npm run report
 │   │   ├── visualforge-api-client.ts       # Headless API client (token capture)
 │   │   ├── databricks-sql-client.ts        # Databricks SQL query client
 │   │   ├── tokenomics-raw-queries.ts       # Raw SQL queries for Tokenomics validation
-│   │   └── dvi-raw-queries.ts              # Raw SQL queries for DVI validation
+│   │   ├── dvi-raw-queries.ts              # Raw SQL queries for DVI validation
+│   │   ├── leadership-raw-queries.ts       # Raw SQL queries for Leadership persona
+│   │   ├── ai-comparison-raw-queries.ts    # Raw SQL queries for AI Code Comparison
+│   │   └── screenshot-utils.ts             # Full-page scrolling screenshot helpers
 │   │
 │   ├── data-validation/                    # Full-stack data pipeline validation
-│   │   ├── tokenomics-data-validation.spec.ts  # Commits, LOC, PRs, Jira, AI metrics
-│   │   └── dvi-data-validation.spec.ts         # 5 DVI dimensions + AI Tooling LOC
+│   │   ├── tokenomics-data-validation.spec.ts           # Commits, LOC, PRs, Jira, AI metrics
+│   │   ├── dvi-data-validation.spec.ts                  # 5 DVI dimensions + AI Tooling LOC
+│   │   ├── persona-leadership-data-validation.spec.ts   # Leadership persona metrics
+│   │   └── ai-code-comparison-data-validation.spec.ts   # AI tool comparison E2E
 │   │
 │   ├── api/                                # API test suite
 │   │   ├── visualforge-api-health.spec.ts
@@ -368,9 +397,11 @@ npm run report
 │   └── global-teardown.ts                  # Slack notification on run complete
 │
 ├── reports/                                # Generated test reports (git-ignored)
-│   ├── screenshots/                        # UI screenshots from validation runs
+│   ├── screenshots/                        # Full-page scrolling screenshots from validation runs
 │   ├── tokenomics-data-mismatch-report-*.html
-│   └── dvi-data-validation-report-*.html
+│   ├── dvi-data-validation-report-*.html
+│   ├── persona-leadership-data-validation-report-*.html
+│   └── ai-code-comparison-data-validation-report-*.html
 ├── playwright-report/                      # Playwright HTML report (git-ignored)
 ├── playwright.config.ts                    # Playwright configuration
 ├── package.json

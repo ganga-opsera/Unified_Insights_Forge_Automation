@@ -100,7 +100,21 @@ async function captureAuthToken(email: string, password: string, config: VisualF
   });
 
   try {
-    await signInToVisualForge(page, email, password);
+    const entryUrl = `${config.baseUrl}${config.entryPath}/`;
+    await page.goto(entryUrl, { waitUntil: 'load', timeout: 60_000 });
+    await page.waitForTimeout(2000);
+
+    await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.waitForTimeout(2000);
+
+    const passwordInput = page.getByRole('textbox', { name: 'Password' });
+    await passwordInput.waitFor({ state: 'visible', timeout: 30_000 });
+    await passwordInput.fill(password);
+    await page.getByRole('button', { name: 'Sign In' }).click();
+
+    await page.waitForURL(/\/app\//, { timeout: 30_000 });
+    await page.waitForTimeout(3000);
   } catch (err) {
     await browser.close();
     throw new Error(`Login failed for ${email}: ${String(err)}`);
@@ -146,10 +160,10 @@ export async function createApiClientForRole(role: RbacRole): Promise<ApiClient>
 
 /**
  * Creates a ready-to-use API client from explicit email + password.
- * Useful for primary/secondary users resolved via resolveVisualForgeEnvConfig().
+ * Optionally accepts a config override for cross-environment tests (e.g. Elevance PROD).
  */
-export async function createApiClientForCredentials(email: string, password: string): Promise<ApiClient> {
-  const config     = resolveVisualForgeEnvConfig();
+export async function createApiClientForCredentials(email: string, password: string, configOverride?: VisualForgeEnvConfig): Promise<ApiClient> {
+  const config     = configOverride ?? resolveVisualForgeEnvConfig();
   const apiBaseUrl = resolveApiBaseUrl(config);
   const token      = await captureAuthToken(email, password, config);
 
