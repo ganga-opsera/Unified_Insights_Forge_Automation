@@ -1,4 +1,4 @@
-export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'elevance' | 'playground';
+export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'elevance' | 'honeywell' | 'playground';
 
 export type VisualForgeEnvConfig = {
   environment: VisualForgeEnvironment;
@@ -13,6 +13,7 @@ const ENVIRONMENT_URLS: Record<VisualForgeEnvironment, string> = {
   uat:        'https://portal.opsera-uat.opsera.io/unifiedinsights',
   prod:       'https://portal.opsera.io/unifiedinsights',
   elevance:   'https://portal.opsera.io/unifiedinsights',
+  honeywell:  'https://portal.honeywell-sandbox.opsera.io/unifiedinsights',
   playground: 'https://portal.opsera.io/unifiedinsights'
 };
 
@@ -44,6 +45,7 @@ export function resolveVisualForgeEnvironment(): VisualForgeEnvironment {
 
   if (env === 'prod')       return 'prod';
   if (env === 'elevance')   return 'elevance';
+  if (env === 'honeywell')  return 'honeywell';
   if (env === 'uat')        return 'uat';
   if (env === 'playground') return 'playground';
 
