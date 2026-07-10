@@ -1,0 +1,180 @@
+{
+  "metadata": {
+    "catalog": "honeywell_prod",
+    "captured_at": "2026-07-10T15:19:00Z",
+    "date_range": { "fromDate": "2026-04-11", "toDate": "2026-07-09" },
+    "schema_corrections": [
+      "PR data from consumption_layer.commits_prs (raw_github_pull_requests_rest_api does not exist)",
+      "ai_tool is ARRAY<STRING> — using array_contains() / SIZE()",
+      "issue_status (not status) in v_itsm_issues_hist",
+      "assignee_login (not login) in raw_github_teams_members",
+      "v_cursor_billing does not exist — skipped"
+    ]
+  },
+
+  "table_row_counts": {
+    "source_to_stage.raw_github_commits_rest_api": 5586228,
+    "source_to_stage.raw_github_teams_members": 16110221,
+    "source_to_stage.raw_github_copilot_28_days_user_metrics_variant_temp": 15636409,
+    "base_datasets.v_itsm_issues_hist": 27206754,
+    "base_datasets.v_itsm_issues_current": 3535563,
+    "consumption_layer.commits_prs": 8115041
+  },
+
+  "commits": {
+    "total_rows": 709216,
+    "distinct_commits": 704556,
+    "non_merge_commits": 567305,
+    "cl_distinct_commits": 713472,
+    "cl_non_merge_commits": 550518,
+    "cl_human_non_merge": 527624
+  },
+
+  "prs_merged": {
+    "total_prs": 113688,
+    "distinct_prs": 113688,
+    "merged_with_date": 113688
+  },
+
+  "cycle_time": {
+    "merged_prs": 113688,
+    "avg_cycle_time_hours": 46.96,
+    "median_cycle_time_hours": 0.84
+  },
+
+  "copilot_aggregate": {
+    "total_records": 7566628,
+    "distinct_users": 7892,
+    "total_code_gen": 205716989,
+    "total_code_accept": 29735557,
+    "total_loc_added": 1855671836,
+    "total_loc_deleted": 565363707,
+    "total_loc_suggested_add": 1202080395,
+    "total_loc_suggested_del": 1340268
+  },
+
+  "ai_assisted_commits": {
+    "total_commits": 713472,
+    "copilot_flagged": 468846,
+    "cursor_flagged": 0,
+    "windsurf_flagged": 0,
+    "cody_flagged": 0,
+    "duo_flagged": 0,
+    "ai_tool_copilot": 468846,
+    "any_ai_tool": 468846,
+    "any_ai_combined": 468846,
+    "copilot_commits": 468846,
+    "cursor_commits": 0,
+    "windsurf_commits": 0,
+    "any_ai_commits": 468846
+  },
+
+  "ai_tool_distribution": [
+    { "ai_tools": "github copilot", "copilot_commit_flag": "Y", "commits": 468846 },
+    { "ai_tools": "none", "copilot_commit_flag": "N", "commits": 244626 }
+  ],
+
+  "jira_issues": {
+    "issues_resolved": 89511,
+    "features_shipped": 40307,
+    "total_story_points": 166615.95
+  },
+
+  "developer_count": {
+    "total_developers": 0
+  },
+
+  "developer_count_per_source": [
+    { "source": "GitHub Commits (author email)", "devs": 20115 },
+    { "source": "GitHub Teams Members (assignee_login)", "devs": 19660 },
+    { "source": "Copilot (user_login)", "devs": 8466 },
+    { "source": "Jira (assignee_email)", "devs": 21624 },
+    { "source": "CL commits_prs (github_handle)", "devs": 10014 },
+    { "source": "CL commits_prs PRs (pr_user_name)", "devs": 12205 }
+  ],
+
+  "copilot_identity_mapping": {
+    "total_copilot_users": 8466,
+    "mapped_to_team": 8445,
+    "unmapped": 21
+  },
+
+  "consumption_layer": {
+    "distinct_commits": 713472,
+    "distinct_merged_prs": 112439,
+    "copilot_ai_tool": 468846,
+    "copilot_flag_y": 468846,
+    "any_ai_tool": 468846,
+    "copilot_commits": 468846
+  },
+
+  "cursor_billing": {
+    "error": "TABLE_OR_VIEW_NOT_FOUND: v_cursor_billing does not exist in honeywell_prod"
+  },
+
+  "copilot_json_fields": [
+    "ai_adoption_phase", "code_acceptance_activity_count", "code_generation_activity_count",
+    "day", "enterprise_id", "loc_added_sum", "loc_deleted_sum",
+    "loc_suggested_to_add_sum", "loc_suggested_to_delete_sum",
+    "organization_id", "report_end_day", "report_start_day",
+    "totals_by_cli", "totals_by_feature", "totals_by_ide",
+    "totals_by_language_feature", "totals_by_language_model", "totals_by_model_feature",
+    "used_agent", "used_chat", "used_cli", "used_copilot_cloud_agent",
+    "used_copilot_code_review_active", "used_copilot_code_review_passive",
+    "used_copilot_coding_agent", "user_id", "user_initiated_interaction_count", "user_login"
+  ],
+
+  "top_devs_by_commits": [
+    { "author_email": "sv_hpsbuildagent@honeywell.com", "author_name": "sv_hpsbuildagent", "commits": 13409 },
+    { "author_email": "198982749+Copilot@users.noreply.github.com", "author_name": "copilot-swe-agent[bot]", "commits": 9425 },
+    { "author_email": "sv-salesforce-sfdc_HON", "author_name": "sv-salesforce-sfdc_HON", "commits": 8455 },
+    { "author_email": "49699333+dependabot[bot]@users.noreply.github.com", "author_name": "dependabot[bot]", "commits": 7072 },
+    { "author_email": "SV_GITHUB_AUTOMATE@honeywell.com", "author_name": "SV_GITHUB_AUTOMATE", "commits": 6146 },
+    { "author_email": "github-actions[bot]@users.noreply.github.com", "author_name": "github-actions[bot]", "commits": 5197 },
+    { "author_email": "sv-salesforce-sfdc@honeywell.com", "author_name": "sv-salesforce-sfdc", "commits": 4363 },
+    { "author_email": "Radhika.Vaidya@Honeywell.com", "author_name": "Vaidya, Radhika", "commits": 3545 },
+    { "author_email": "Vandana-Sahu_HON", "author_name": "Vandana-Sahu_HON", "commits": 3149 },
+    { "author_email": "no.email.afb0249bf40252224e70c33e46406661@honeywell.com", "author_name": "sv_pss_ci_usr", "commits": 2416 },
+    { "author_email": "jogi.giridhar@honeywell.com", "author_name": "Giridhar Jogi", "commits": 2190 },
+    { "author_email": "Iyyappan.P@Honeywell.com", "author_name": "P, Iyyappan", "commits": 2057 },
+    { "author_email": "automateusr@localhost", "author_name": "Automate User", "commits": 2017 },
+    { "author_email": "eric.hartye@honeywell.com", "author_name": "Eric M Hartye", "commits": 1988 },
+    { "author_email": "aditya.das@honeywell.com", "author_name": "opsera", "commits": 1977 }
+  ],
+
+  "top_devs_by_prs": [
+    { "author_login": "sv-salesforce-sfdc_HON", "prs_merged": 4441 },
+    { "author_login": "SV-TNT-Automate_HON", "prs_merged": 1712 },
+    { "author_login": "Vandana-Sahu_HON", "prs_merged": 1273 },
+    { "author_login": "Copilot", "prs_merged": 757 },
+    { "author_login": "Tanmay-Mandal_HON", "prs_merged": 566 },
+    { "author_login": "xnM9vG0hLEc4KkPMVqiAVGYgd4drVSgLsjGNqSE", "prs_merged": 530 },
+    { "author_login": "dependabot[bot]", "prs_merged": 462 },
+    { "author_login": "github-actions[bot]", "prs_merged": 435 },
+    { "author_login": "Lukasz-Sentkiewicz_HON", "prs_merged": 426 },
+    { "author_login": "Hareesh-Sanka_HON", "prs_merged": 374 },
+    { "author_login": "Mark-Heinze_HON", "prs_merged": 334 },
+    { "author_login": "Alan-Harper_HON", "prs_merged": 333 },
+    { "author_login": "Jesse-Wilker_HON", "prs_merged": 314 },
+    { "author_login": "Niv-Peled_HON", "prs_merged": 312 },
+    { "author_login": "HimadriSekhar-Laha_HON", "prs_merged": 278 }
+  ],
+
+  "copilot_top_users": [
+    { "user_login": "Eric-Hartye_HON", "loc_added": 22291417, "code_gen": 485648, "code_accept": 470056 },
+    { "user_login": "Zeeshan-Khan_HON", "loc_added": 18778860, "code_gen": 126963, "code_accept": 1170 },
+    { "user_login": "SaravanaKumar-N_HON", "loc_added": 18680770, "code_gen": 432855, "code_accept": 14755 },
+    { "user_login": "Karthik-Veerajappa_HON", "loc_added": 17143593, "code_gen": 918378, "code_accept": 842568 },
+    { "user_login": "Sean-Scoggins_HON", "loc_added": 16921563, "code_gen": 657126, "code_accept": 405477 },
+    { "user_login": "Jijesh-Ganapathy_HON", "loc_added": 16483137, "code_gen": 163470, "code_accept": 15831 },
+    { "user_login": "MDAsif-ALAM_HON", "loc_added": 15658880, "code_gen": 247330, "code_accept": 9966 },
+    { "user_login": "Swarnima-Gupta_HON", "loc_added": 14133835, "code_gen": 84293, "code_accept": 1723 },
+    { "user_login": "Rajesh-Singh2_HON", "loc_added": 11205285, "code_gen": 643059, "code_accept": 69762 },
+    { "user_login": "Soumya-Sreehari_HON", "loc_added": 10619700, "code_gen": 79500, "code_accept": 0 },
+    { "user_login": "Andrew-Firmage_HON", "loc_added": 9815516, "code_gen": 330732, "code_accept": 325438 },
+    { "user_login": "SivaSankar-Seelam_HON", "loc_added": 9487546, "code_gen": 249447, "code_accept": 14163 },
+    { "user_login": "Likil-BabuS_HON", "loc_added": 8397612, "code_gen": 49454, "code_accept": 156 },
+    { "user_login": "Meenakshi-Sunderam_HON", "loc_added": 7585534, "code_gen": 497392, "code_accept": 940 },
+    { "user_login": "Michael-Rowlinson_HON", "loc_added": 7053468, "code_gen": 464214, "code_accept": 403040 }
+  ]
+}
