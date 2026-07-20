@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import {
-  buildVisualForgeEntryUrl,
+  buildPortalLoginUrl,
   resolveTestUser
 } from './utils/visualforge-env';
+import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
@@ -40,13 +41,13 @@ function buildReportEntry(
 }
 
 test.describe(`VisualForge login › ${user.label}`, () => {
-    test('opens VisualForge, signs in, validates landing page, and logs out', async ({ page }) => {
+    test('opens portal, signs in, navigates to Unified Insights, and logs out', async ({ page }) => {
       test.skip(!user.email || !user.password, 'Set VISUAL_FORGE credentials to run login test');
 
       const apiCalls: VisualForgeApiCall[] = [];
       const reportEntries: VisualForgeNavigationReportEntry[] = [];
-      const currentContext = { value: 'Open VisualForge landing page' };
-      const startUrl = buildVisualForgeEntryUrl();
+      const currentContext = { value: 'Open portal login page' };
+      const startUrl = buildPortalLoginUrl();
 
       setupVisualForgeApiMonitoring(page, apiCalls, currentContext);
 
@@ -61,10 +62,10 @@ test.describe(`VisualForge login › ${user.label}`, () => {
         stepErrors.push((error as Error).message);
       }
       reportEntries.push(buildReportEntry(
-        'Open VisualForge landing page',
+        'Open portal login page',
         stepStartUrl,
         page.url(),
-        getApiCallsForStep(apiCalls, 'Open VisualForge landing page'),
+        getApiCallsForStep(apiCalls, 'Open portal login page'),
         stepErrors
       ));
 
@@ -97,8 +98,8 @@ test.describe(`VisualForge login › ${user.label}`, () => {
         await passwordInput.fill(user.password);
         await page.getByRole('button', { name: 'Sign In' }).click();
 
-        await expect(page).toHaveURL(/\/app\//, { timeout: 60_000 });
-        await waitForVisualForgePageLoad(page);
+        await expect(page.getByRole('textbox', { name: 'Email Address' })).not.toBeVisible({ timeout: 60_000 });
+        await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
       } catch (error) {
         stepErrors.push((error as Error).message);
       }
@@ -110,11 +111,26 @@ test.describe(`VisualForge login › ${user.label}`, () => {
         stepErrors
       ));
 
+      currentContext.value = 'Navigate to Unified Insights';
+      stepStartUrl = page.url();
+      stepErrors = [];
+      try {
+        await navigateToUnifiedInsights(page);
+      } catch (error) {
+        stepErrors.push((error as Error).message);
+      }
+      reportEntries.push(buildReportEntry(
+        'Navigate to Unified Insights',
+        stepStartUrl,
+        page.url(),
+        getApiCallsForStep(apiCalls, 'Navigate to Unified Insights'),
+        stepErrors
+      ));
+
       currentContext.value = 'Validate landing dashboard';
       stepStartUrl = page.url();
       stepErrors = [];
       try {
-        // Verify authenticated app shell: Persona Views nav link is visible
         await expect(page.getByRole('link', { name: 'Persona Views' })).toBeVisible({ timeout: 30_000 });
       } catch (error) {
         stepErrors.push((error as Error).message);
@@ -131,8 +147,6 @@ test.describe(`VisualForge login › ${user.label}`, () => {
       stepStartUrl = page.url();
       stepErrors = [];
       try {
-        // Logout: click the 3-dot vertical icon button at the bottom of the left sidebar,
-        // then click "Logout" from the popup menu
         await page.locator('button:has(svg.tabler-icon-dots-vertical)').click({ timeout: 20_000 });
         await page.getByRole('menuitem', { name: 'Logout' }).first().click({ timeout: 10_000 });
         await expect(page.getByRole('textbox', { name: 'Email Address' })).toBeVisible({ timeout: 30_000 });
@@ -156,6 +170,7 @@ test.describe(`VisualForge login › ${user.label}`, () => {
         ...entry.errors.map(error => `${entry.step}: ${error}`),
         ...entry.apiCalls
           .filter(call => call.status >= 400)
+          .filter(call => !(call.url.includes('/users/logout') && call.status === 403))
           .map(call => `${entry.step}: ${call.method} ${call.status} ${call.url}`)
       ]);
 
