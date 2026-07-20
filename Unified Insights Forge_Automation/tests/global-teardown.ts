@@ -1,10 +1,12 @@
 import dotenv from 'dotenv';
-dotenv.config({ override: true });   // .env always wins over shell-exported vars
+dotenv.config();
 import * as fs    from 'fs';
 import * as https from 'https';
 import * as path  from 'path';
 
-const WEBHOOK_URL = process.env.SLACK_INSIGHTS_WEBHOOK ?? '';
+const WEBHOOK_URL  = process.env.SLACK_INSIGHTS_WEBHOOK ?? '';
+const BOT_TOKEN    = process.env.SLACK_BOT_TOKEN   ?? '';
+const CHANNEL_ID   = (process.env.SLACK_CHANNEL_ID ?? '').replace(/['"]/g, '');
 
 // ── Slack webhook ─────────────────────────────────────────────────────────────
 
@@ -36,6 +38,127 @@ function postToSlack(webhookUrl: string, payload: object): Promise<void> {
     req.write(data);
     req.end();
   });
+}
+
+// ── Slack file upload (v2 API: getUploadURLExternal → PUT → completeUploadExternal) ──
+
+/** Call a Slack Web API method with a Bot token. */
+function slackApi(method: string, params: object, useForm = false): Promise<Record<string, unknown>> {
+  const body = useForm
+    ? Object.entries(params).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&')
+    : JSON.stringify(params);
+  const contentType = useForm ? 'application/x-www-form-urlencoded' : 'application/json; charset=utf-8';
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: 'slack.com', port: 443,
+        path: `/api/${method}`, method: 'POST',
+        headers: {
+          'Content-Type':   contentType,
+          'Authorization':  `Bearer ${BOT_TOKEN}`,
+          'Content-Length': Buffer.byteLength(body),
+        },
+        timeout: 30_000,
+      },
+      res => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
+        res.on('end', () => {
+          let parsed: Record<string, unknown>;
+          try { parsed = JSON.parse(Buffer.concat(chunks).toString()); }
+          catch { reject(new Error(`${method}: invalid JSON response`)); return; }
+          if (!parsed.ok) reject(new Error(`${method} failed: ${parsed.error}`));
+          else resolve(parsed);
+        });
+      }
+    );
+    req.on('error',   reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error(`${method} timed out`)); });
+    req.write(body);
+    req.end();
+  });
+}
+
+/** PUT raw bytes to the Slack-provided upload URL, following one redirect if needed. */
+function putFileToSlack(uploadUrl: string, content: Buffer): Promise<void> {
+  return new Promise((resolve, reject) => {
+    function doPut(url: string) {
+      const u = new URL(url);
+      const req = https.request(
+        {
+          hostname: u.hostname, port: 443,
+          path: u.pathname + u.search, method: 'PUT',
+          headers: {
+            'Content-Type':   'text/html; charset=utf-8',
+            'Content-Length': content.length,
+          },
+          timeout: 60_000,
+        },
+        res => {
+          // Follow 301/302/307/308 redirects once
+          if ((res.statusCode === 301 || res.statusCode === 302 ||
+               res.statusCode === 307 || res.statusCode === 308) && res.headers.location) {
+            console.log(`Slack upload: following redirect → ${res.headers.location}`);
+            res.resume(); // discard body
+            doPut(res.headers.location);
+            return;
+          }
+          res.resume(); // consume body to free socket
+          res.on('end', () => {
+            if (res.statusCode && res.statusCode >= 200 && res.statusCode < 300) resolve();
+            else reject(new Error(`PUT upload returned HTTP ${res.statusCode}`));
+          });
+        }
+      );
+      req.on('error',   reject);
+      req.on('timeout', () => { req.destroy(); reject(new Error('PUT upload timed out')); });
+      req.write(content);
+      req.end();
+    }
+    doPut(uploadUrl);
+  });
+}
+
+/**
+ * Upload an HTML file to Slack using the v2 3-step flow.
+ * Requires SLACK_BOT_TOKEN (files:write scope) and SLACK_CHANNEL_ID.
+ */
+async function uploadHtmlToSlack(filePath: string, title: string, comment: string): Promise<void> {
+  if (!BOT_TOKEN) {
+    console.log('Slack upload: ❌ SLACK_BOT_TOKEN not set — skipping HTML upload');
+    console.log('Slack upload: Fix: add SLACK_BOT_TOKEN=REDACTED_SLACK_TOKEN... to your .env file');
+    return;
+  }
+  if (!CHANNEL_ID) {
+    console.log('Slack upload: ❌ SLACK_CHANNEL_ID not set — skipping HTML upload');
+    console.log('Slack upload: Fix: add SLACK_CHANNEL_ID=C0... to your .env file');
+    return;
+  }
+  if (!fs.existsSync(filePath)) {
+    console.log(`Slack upload: ❌ file not found: ${filePath}`);
+    return;
+  }
+
+  const content  = fs.readFileSync(filePath);
+  const filename = path.basename(filePath);
+  console.log(`Slack upload: uploading "${filename}" (${(content.length / 1024).toFixed(1)} KB) to channel ${CHANNEL_ID}`);
+
+  // Step 1 — get upload URL
+  const r1 = await slackApi('files.getUploadURLExternal', { filename, length: content.length }, true) as any;
+  console.log(`Slack upload: ✅ got upload URL (file_id: ${r1.file_id})`);
+
+  // Step 2 — PUT file bytes to upload URL
+  await putFileToSlack(r1.upload_url, content);
+  console.log('Slack upload: ✅ bytes transferred');
+
+  // Step 3 — complete upload and share to channel
+  await slackApi('files.completeUploadExternal', {
+    files:          [{ id: r1.file_id, title }],
+    channel_id:     CHANNEL_ID,
+    initial_comment: comment,
+  });
+  console.log(`Slack upload: ✅ "${filename}" shared to channel successfully`);
 }
 
 // ── JSON results types (Playwright JSON reporter shape) ───────────────────────
@@ -222,14 +345,26 @@ function buildDefects(suiteResults: SuiteResult[]): Defect[] {
 // ── Global teardown entry point ───────────────────────────────────────────────
 
 export default async function globalTeardown(): Promise<void> {
+  console.log('\n──────────────────────────────────────────');
+  console.log('Slack: globalTeardown starting...');
+  console.log(`Slack: SLACK_INSIGHTS_WEBHOOK = ${WEBHOOK_URL ? '✅ set' : '❌ NOT SET'}`);
+  console.log(`Slack: VISUAL_FORGE_ENV       = ${process.env.VISUAL_FORGE_ENV ?? '(not set, default: test)'}`);
+  console.log(`Slack: FORCE_NOTIFY           = ${process.env.FORCE_NOTIFY ?? '(not set)'}`);
+  console.log('──────────────────────────────────────────\n');
+
   if (!WEBHOOK_URL) {
-    console.log('Slack: SLACK_INSIGHTS_WEBHOOK not set — skipping notification');
+    console.log('Slack: ❌ SLACK_INSIGHTS_WEBHOOK not set — skipping notification');
+    console.log('Slack: Fix: add SLACK_INSIGHTS_WEBHOOK=https://hooks.slack.com/... to your .env file');
     return;
   }
 
   const reportsDir  = path.join(process.cwd(), 'reports');
   const resultsPath = path.join(reportsDir, 'results.json');
   const tokenPath   = path.join(reportsDir, '.run-token.json');
+
+  console.log(`Slack: reportsDir  = ${reportsDir}`);
+  console.log(`Slack: resultsPath = ${resultsPath} (${fs.existsSync(resultsPath) ? '✅ exists' : '❌ NOT FOUND'})`);
+  console.log(`Slack: tokenPath   = ${tokenPath}   (${fs.existsSync(tokenPath)   ? '✅ exists' : '❌ NOT FOUND'})`);
 
   // ── Run-token guard ───────────────────────────────────────────────────────
   // A run-token is written by globalSetup at the START of each real test run.
@@ -242,30 +377,34 @@ export default async function globalTeardown(): Promise<void> {
 
   if (!fs.existsSync(tokenPath)) {
     if (!forceNotify) {
-      console.log('Slack: no run-token found — skipping notification. Use FORCE_NOTIFY=true to override.');
+      console.log('Slack: ❌ no run-token found — skipping notification.');
+      console.log('Slack: Fix: run the full test suite (globalSetup writes the token) OR set FORCE_NOTIFY=true to override.');
       return;
     }
-    console.log('Slack: no run-token found but FORCE_NOTIFY=true — proceeding anyway');
+    console.log('Slack: ⚠️  no run-token found but FORCE_NOTIFY=true — proceeding anyway');
   } else {
     let token: { env: string; runId: string; startedAt: string };
     try {
       token = JSON.parse(fs.readFileSync(tokenPath, 'utf8'));
     } catch {
       if (!forceNotify) {
-        console.log('Slack: could not read run-token — skipping notification');
+        console.log('Slack: ❌ could not read run-token — skipping notification');
         return;
       }
       token = { env: currentEnv, runId: 'forced', startedAt: new Date().toISOString() };
     }
 
+    console.log(`Slack: run-token env="${token.env}"  currentEnv="${currentEnv}"`);
+
     if (token.env !== currentEnv && !forceNotify) {
-      console.log(`Slack: run-token env "${token.env}" ≠ current env "${currentEnv}" — skipping notification`);
+      console.log(`Slack: ❌ run-token env "${token.env}" ≠ current env "${currentEnv}" — skipping notification`);
+      console.log(`Slack: Fix: set VISUAL_FORGE_ENV=${token.env} to match the token, or set FORCE_NOTIFY=true`);
       return;
     }
 
     // Consume the token so it can't be reused for a second posting
     fs.unlinkSync(tokenPath);
-    console.log(`Slack: run-token consumed (runId: ${token.runId})`);
+    console.log(`Slack: ✅ run-token consumed (runId: ${token.runId})`);
   }
 
   const env = currentEnv;
@@ -273,7 +412,8 @@ export default async function globalTeardown(): Promise<void> {
   console.log(`Slack: reading results from ${resultsPath}`);
 
   if (!fs.existsSync(resultsPath)) {
-    console.log('Slack: reports/results.json not found — skipping notification');
+    console.log('Slack: ❌ reports/results.json not found — skipping notification');
+    console.log('Slack: Fix: ensure playwright.config.ts has [\'json\', { outputFile: \'reports/results.json\' }] in reporters');
     return;
   }
 
@@ -286,7 +426,7 @@ export default async function globalTeardown(): Promise<void> {
   try {
     results = JSON.parse(fs.readFileSync(resultsPath, 'utf8')) as JsonResults;
   } catch {
-    console.log('Slack: could not parse reports/results.json');
+    console.log('Slack: ❌ could not parse reports/results.json — file may be corrupt or empty');
     return;
   }
 
@@ -297,19 +437,21 @@ export default async function globalTeardown(): Promise<void> {
   // Read actual worker count from results.json (reliable) with fallback to env var
   const workers  = (results as any).config?.workers ?? process.env.WORKERS ?? '?';
 
+  console.log(`Slack: results parsed — total=${total} passed=${passed} failed=${failed} skipped=${stats.skipped} duration=${stats.duration}ms`);
+
   // Guard: if duration < 5 s or all tests are skipped (e.g. a --list run
   // overwrote results.json), the data is stale — skip posting.
   if (stats.duration < 5_000 || (stats.skipped === total && total > 0 && passed === 0 && failed === 0)) {
-    console.log(`Slack: results.json looks stale (duration=${stats.duration}ms, skipped=${stats.skipped}/${total}) — skipping notification`);
+    console.log(`Slack: ❌ results.json looks stale (duration=${stats.duration}ms, skipped=${stats.skipped}/${total}) — skipping notification`);
+    console.log('Slack: Fix: run actual tests (not --list). Use FORCE_NOTIFY=true to override stale check.');
     return;
   }
 
-  // Guard: only post Slack notifications for full suite runs (≥ 20 tests).
-  // Partial runs (e.g. a single spec file) show an incomplete picture and should
-  // not overwrite the channel with partial data. Set FORCE_NOTIFY=true to override.
-  const FULL_SUITE_MIN = 20;
+  // Guard: only post Slack notifications for full suite runs (≥ 5 tests).
+  // Set FORCE_NOTIFY=true to always post regardless of count.
+  const FULL_SUITE_MIN = 5;
   if (total < FULL_SUITE_MIN && process.env.FORCE_NOTIFY !== 'true') {
-    console.log(`Slack: only ${total} test(s) ran (< ${FULL_SUITE_MIN} threshold for full-suite notification) — skipping. Set FORCE_NOTIFY=true to override.`);
+    console.log(`Slack: ❌ only ${total} test(s) ran (< ${FULL_SUITE_MIN} minimum) — skipping. Set FORCE_NOTIFY=true to override.`);
     return;
   }
 
@@ -395,8 +537,60 @@ export default async function globalTeardown(): Promise<void> {
       icon_emoji: allGood ? ':white_check_mark:' : ':x:',
       text: msg,
     });
-    console.log(`Slack: summary sent (${passed}/${total} passed, ${defects.length} defect(s))`);
+    console.log(`\nSlack: ✅ notification sent successfully!`);
+    console.log(`Slack: summary — ${passed}/${total} passed, ${failed} failed, ${defects.length} defect(s), env=${env}`);
+    console.log('──────────────────────────────────────────\n');
   } catch (err) {
-    console.error('Slack: notification failed —', (err as Error).message);
+    console.error('\nSlack: ❌ notification FAILED —', (err as Error).message);
+    console.error('Slack: Check your SLACK_INSIGHTS_WEBHOOK URL is correct and the webhook is active');
+    console.error('──────────────────────────────────────────\n');
+  }
+
+  // ── HTML report upload ─────────────────────────────────────────────────────
+  // Upload the Playwright HTML report to Slack so the team can view it directly.
+  // Only runs when SLACK_BOT_TOKEN + SLACK_CHANNEL_ID are set.
+
+  const htmlReportPath = path.join(process.cwd(), 'playwright-report', 'index.html');
+
+  // Also check for a custom defect-summary-*.html in reports/
+  let customReportPath = '';
+  if (fs.existsSync(reportsDir)) {
+    const defectReports = fs.readdirSync(reportsDir)
+      .filter(f => f.startsWith('defect-summary') && f.endsWith('.html'))
+      .sort()
+      .reverse();
+    if (defectReports.length > 0) {
+      customReportPath = path.join(reportsDir, defectReports[0]);
+    }
+  }
+
+  const reportLabel = `${env} – ${dateStr} – ${passed}/${total} passed`;
+
+  if (customReportPath) {
+    console.log(`Slack upload: found custom defect report: ${path.basename(customReportPath)}`);
+    try {
+      await uploadHtmlToSlack(
+        customReportPath,
+        `Defect Report – ${reportLabel}`,
+        `📋 *Defect Report* — ${reportLabel}${failed > 0 ? ` — ${failed} failure(s) found` : ' — All passed ✅'}`,
+      );
+    } catch (err) {
+      console.error('Slack upload: ❌ defect report upload failed —', (err as Error).message);
+      console.error('Slack upload: Common causes: bot not in channel, missing files:write scope, file too large (>1MB)');
+    }
+  } else if (fs.existsSync(htmlReportPath)) {
+    console.log('Slack upload: uploading Playwright HTML report...');
+    try {
+      await uploadHtmlToSlack(
+        htmlReportPath,
+        `Playwright Report – ${reportLabel}`,
+        `🎭 *Playwright Report* — ${reportLabel}${failed > 0 ? ` — ${failed} failure(s) found` : ' — All passed ✅'}`,
+      );
+    } catch (err) {
+      console.error('Slack upload: ❌ Playwright report upload failed —', (err as Error).message);
+      console.error('Slack upload: Common causes: bot not in channel, missing files:write scope, file too large (>1MB)');
+    }
+  } else {
+    console.log('Slack upload: no HTML report found to upload (checked playwright-report/index.html and reports/defect-summary-*.html)');
   }
 }

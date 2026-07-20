@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-dotenv.config({ override: true });
+dotenv.config();
 import * as fs   from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';

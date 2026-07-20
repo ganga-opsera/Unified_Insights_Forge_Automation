@@ -11,9 +11,10 @@
 
 import { expect, test, type Page, type Response } from '@playwright/test';
 import {
-  buildVisualForgeEntryUrl,
+  buildPortalLoginUrl,
   resolveTestUser
 } from './utils/visualforge-env';
+import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
   waitForVisualForgeApiSettle,
   waitForVisualForgePageLoad,
@@ -129,7 +130,7 @@ const CHIP_LABEL_SELECTOR = '.concept-filters__chip-label';
 async function loginAndGoToConceptViews(page: Page, email: string, password: string) {
   test.skip(!email || !password, 'Set VISUAL_FORGE credentials to run Concept Views tests');
 
-  await page.goto(buildVisualForgeEntryUrl());
+  await page.goto(buildPortalLoginUrl());
   await waitForVisualForgePageLoad(page);
 
   await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
@@ -140,8 +141,8 @@ async function loginAndGoToConceptViews(page: Page, email: string, password: str
   await pwInput.fill(password);
   await page.getByRole('button', { name: 'Sign In' }).click();
 
-  await expect(page).toHaveURL(/\/app\//, { timeout: 60_000 });
-  await waitForVisualForgePageLoad(page);
+  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  await navigateToUnifiedInsights(page);
 
   const sidebar = page.getByRole('complementary', { name: 'Primary' });
   await expect(sidebar).toBeVisible({ timeout: 15_000 });
