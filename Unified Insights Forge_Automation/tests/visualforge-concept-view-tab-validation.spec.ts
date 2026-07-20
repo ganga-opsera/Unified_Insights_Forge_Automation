@@ -18,9 +18,10 @@
 
 import { expect, test, type Page, type Locator } from '@playwright/test';
 import {
-  buildVisualForgeEntryUrl,
+  buildPortalLoginUrl,
   resolveTestUser
 } from './utils/visualforge-env';
+import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
@@ -125,7 +126,7 @@ async function discoverSubTabs(
 async function loginAndGoToConceptViews(page: Page, email: string, password: string) {
   test.skip(!email || !password, 'Set VISUAL_FORGE credentials to run Concept Views tests');
 
-  await page.goto(buildVisualForgeEntryUrl());
+  await page.goto(buildPortalLoginUrl());
   await waitForVisualForgePageLoad(page);
 
   await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
@@ -136,8 +137,8 @@ async function loginAndGoToConceptViews(page: Page, email: string, password: str
   await pwInput.fill(password);
   await page.getByRole('button', { name: 'Sign In' }).click();
 
-  await expect(page).toHaveURL(/\/app\//, { timeout: 60_000 });
-  await waitForVisualForgePageLoad(page);
+  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  await navigateToUnifiedInsights(page);
 
   const sidebar = page.getByRole('complementary', { name: 'Primary' });
   await expect(sidebar).toBeVisible({ timeout: 15_000 });
@@ -219,7 +220,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
         } catch (e) {
           errors.push((e as Error).message);
         }
-        reportEntries.push(buildEntry('TC-1 · Concept Views navigation', buildVisualForgeEntryUrl(), landingUrl, [], errors));
+        reportEntries.push(buildEntry('TC-1 · Concept Views navigation', buildPortalLoginUrl(), landingUrl, [], errors));
       }
 
       // ── TC-2  Default date filter = "Last 90 days" ────────────────────

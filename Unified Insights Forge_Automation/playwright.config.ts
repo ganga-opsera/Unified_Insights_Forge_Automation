@@ -1,6 +1,6 @@
 // override: true ensures .env values win over any shell-exported env vars
 import dotenv from 'dotenv';
-dotenv.config({ override: true });
+dotenv.config();
 import { defineConfig, devices } from '@playwright/test';
 import { resolveVisualForgeEnvConfig } from './tests/utils/visualforge-env';
 

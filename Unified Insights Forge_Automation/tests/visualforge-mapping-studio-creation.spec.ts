@@ -25,9 +25,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { expect, test, type Page } from '@playwright/test';
 import {
-  buildVisualForgeEntryUrl,
+  buildPortalLoginUrl,
   resolveTestUser
 } from './utils/visualforge-env';
+import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
@@ -73,7 +74,7 @@ async function snap(page: Page, label: string) {
 async function loginAndGoToMappingStudio(page: Page, email: string, password: string) {
   test.skip(!email || !password, 'Set VISUAL_FORGE credentials to run Mapping Studio tests');
 
-  await page.goto(buildVisualForgeEntryUrl());
+  await page.goto(buildPortalLoginUrl());
   await waitForVisualForgePageLoad(page);
 
   await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
@@ -84,8 +85,8 @@ async function loginAndGoToMappingStudio(page: Page, email: string, password: st
   await pwInput.fill(password);
   await page.getByRole('button', { name: 'Sign In' }).click();
 
-  await expect(page).toHaveURL(/\/app\//, { timeout: 60_000 });
-  await waitForVisualForgePageLoad(page);
+  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  await navigateToUnifiedInsights(page);
 
   const sidebar = page.getByRole('complementary', { name: 'Primary' });
   await expect(sidebar).toBeVisible();
@@ -167,7 +168,7 @@ test.describe(`Mapping Studio – group creation + data sources › ${user.label
     // ── TC-01  Navigate to Mapping Studio ─────────────────────────────────
     {
       ctx.value = 'TC-01 Mapping Studio';
-      const startUrl = buildVisualForgeEntryUrl();
+      const startUrl = buildPortalLoginUrl();
       const errors: string[] = [];
 
       try {

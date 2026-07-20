@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { buildVisualForgeEntryUrl } from './utils/visualforge-env';
+import { buildPortalLoginUrl } from './utils/visualforge-env';
 
 type BoundingBox = {
   x: number;
@@ -17,7 +17,7 @@ const MAX_VERTICAL_COMPONENT_GAP_PX = 40;
 
 test.describe('VisualForge login page UI', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(buildVisualForgeEntryUrl());
+    await page.goto(buildPortalLoginUrl());
   });
 
   test('loads the sign-in screen', async ({ page }) => {
