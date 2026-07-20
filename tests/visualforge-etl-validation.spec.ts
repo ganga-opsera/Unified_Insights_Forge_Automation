@@ -23,10 +23,11 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { expect, test, type Page } from '@playwright/test';
 import {
-  buildVisualForgeEntryUrl,
+  buildPortalLoginUrl,
   buildVisualForgeAppUrl,
   resolveVisualForgeEnvConfig,
 } from './utils/visualforge-env';
+import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
@@ -230,7 +231,7 @@ test.describe(`ETL Control Center – Validation › [${environment.toUpperCase(
       // ── TC-01  Login + navigate to ETL Control ───────────────────────────
       {
         ctx.value = 'TC-01 Login ETL';
-        const startUrl = buildVisualForgeEntryUrl();
+        const startUrl = buildPortalLoginUrl();
         const errors: string[] = [];
 
         console.log(`\nETL Validation — env: ${environment.toUpperCase()} — user: ${adminCreds.email}`);
@@ -247,8 +248,8 @@ test.describe(`ETL Control Center – Validation › [${environment.toUpperCase(
           await pwInput.fill(adminCreds.password);
           await page.getByRole('button', { name: 'Sign In' }).click();
 
-          await expect(page).toHaveURL(/\/app\//, { timeout: 60_000 });
-          await waitForVisualForgePageLoad(page);
+          await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+          await navigateToUnifiedInsights(page);
 
           // Navigate directly to the ETL Control page
           const etlUrl = buildVisualForgeAppUrl('app/admin/etl');

@@ -26,10 +26,13 @@ const { environment } = resolveVisualForgeEnvConfig();
 test.describe('RBAC – Leadership Role Login and Validation', () => {
   test(
     `[${environment.toUpperCase()}] Leadership Role (${credential.email}) — login and role validation`,
-    async ({ page }) => {
+    async ({ browser }) => {
       test.setTimeout(300_000);
 
+      const context = await browser.newContext();
+      const page = await context.newPage();
       const reportEntries = await runRbacLoginFlow(page, credential);
+      await context.close();
       const reportPath = writeVisualForgeRbacLoginReport(reportEntries);
       console.log(`RBAC Leadership Role report (${environment.toUpperCase()}): ${reportPath}`);
 

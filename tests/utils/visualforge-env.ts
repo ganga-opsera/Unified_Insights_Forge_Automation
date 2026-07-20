@@ -1,4 +1,4 @@
-export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'elevance' | 'honeywell' | 'playground';
+export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'elevance' | 'honeywell' | 'adobe' | 'playground';
 
 export type VisualForgeEnvConfig = {
   environment: VisualForgeEnvironment;
@@ -14,6 +14,7 @@ const ENVIRONMENT_URLS: Record<VisualForgeEnvironment, string> = {
   prod:       'https://portal.opsera.io/unifiedinsights',
   elevance:   'https://portal.opsera.io/unifiedinsights',
   honeywell:  'https://portal.honeywell-sandbox.opsera.io/unifiedinsights',
+  adobe:      'https://portal.opsera.io/unifiedinsights',
   playground: 'https://portal.opsera.io/unifiedinsights'
 };
 
@@ -46,6 +47,7 @@ export function resolveVisualForgeEnvironment(): VisualForgeEnvironment {
   if (env === 'prod')       return 'prod';
   if (env === 'elevance')   return 'elevance';
   if (env === 'honeywell')  return 'honeywell';
+  if (env === 'adobe')      return 'adobe';
   if (env === 'uat')        return 'uat';
   if (env === 'playground') return 'playground';
 
@@ -69,6 +71,15 @@ export function resolveVisualForgeEnvConfig(): VisualForgeEnvConfig {
 
 export function buildVisualForgeEntryUrl(config: VisualForgeEnvConfig = resolveVisualForgeEnvConfig()) {
   return `${config.entryPath}/`;
+}
+
+/**
+ * Returns the portal root URL used for login.
+ * Login now happens at the portal root (e.g. https://portal.opsera-uat.opsera.io/)
+ * rather than directly at the /unifiedinsights path.
+ */
+export function buildPortalLoginUrl(config: VisualForgeEnvConfig = resolveVisualForgeEnvConfig()) {
+  return '/';
 }
 
 // ---------------------------------------------------------------------------

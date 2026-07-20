@@ -1,8 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
-  buildVisualForgeEntryUrl,
+  buildPortalLoginUrl,
   resolveTestUser
 } from './utils/visualforge-env';
+import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
@@ -25,7 +26,7 @@ type HttpFailure = {
 async function loginToVisualForge(page: Page, email: string, password: string) {
   test.skip(!email || !password, 'Set VISUAL_FORGE credentials to run navigation test');
 
-  await page.goto(buildVisualForgeEntryUrl());
+  await page.goto(buildPortalLoginUrl());
   await waitForVisualForgePageLoad(page);
 
   await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
@@ -39,9 +40,9 @@ async function loginToVisualForge(page: Page, email: string, password: string) {
   const landingLoadStartedAt = Date.now();
   await page.getByRole('button', { name: 'Sign In' }).click();
 
-  await expect(page).toHaveURL(/\/app\//, { timeout: 30_000 });
+  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  await navigateToUnifiedInsights(page);
   await expect(page.getByRole('complementary', { name: 'Primary' })).toBeVisible();
-  await waitForVisualForgePageLoad(page);
 
   return Date.now() - landingLoadStartedAt;
 }
@@ -108,7 +109,7 @@ test.describe(`VisualForge side navigation › ${user.label}`, () => {
     reportEntries.push({
       step: `Landing page load time (${landingLoadTimeMs}ms)`,
       status: 'PASSED',
-      startUrl: buildVisualForgeEntryUrl(),
+      startUrl: buildPortalLoginUrl(),
       endUrl: page.url(),
       timestamp: new Date().toISOString(),
       apiCalls: [],
