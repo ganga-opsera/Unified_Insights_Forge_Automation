@@ -45,8 +45,10 @@ import { resolveRbacCredentials } from './utils/visualforge-rbac-credentials';
 const envConfig = resolveVisualForgeEnvConfig();
 const { environment } = envConfig;
 
-// Use the site-admin credential (ETL Control is admin-only)
-const adminCreds = resolveRbacCredentials(environment).find(c => c.role === 'site-admin')!;
+// Playground uses its own admin account; all other envs use the RBAC site-admin credential.
+const adminCreds = environment === 'playground'
+  ? { role: 'site-admin' as const, label: 'Playground Admin', email: envConfig.email, password: envConfig.password }
+  : resolveRbacCredentials(environment).find(c => c.role === 'site-admin')!;
 
 // How long to wait for a single ETL run to leave RUNNING state (ms)
 // RUNNING ETLs that were already in progress at test start get a longer
