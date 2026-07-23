@@ -39,6 +39,7 @@ import {
   contributorCountQuery,
   type DateRange,
 } from '../utils/leadership-raw-queries';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 const envConfig = resolveVisualForgeEnvConfig();
 const { environment } = envConfig;
@@ -339,6 +340,7 @@ test.describe(`[${environment.toUpperCase()}] Persona Leadership Data Validation
   const screenshotPaths: string[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
     ensureDirs();
     db = await createDatabricksClient();
     const { email, password } = envConfig;

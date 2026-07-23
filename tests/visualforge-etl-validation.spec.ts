@@ -39,6 +39,7 @@ import {
   type VisualForgeNavigationReportEntry,
 } from './utils/visualforge-test-utils';
 import { resolveRbacCredentials } from './utils/visualforge-rbac-credentials';
+import { writeEtlMarker } from './utils/etl-prerequisite-check';
 
 // ── Config ──────────────────────────────────────────────────────────────────
 
@@ -785,6 +786,16 @@ test.describe(`ETL Control Center – Validation › [${environment.toUpperCase(
       // ── Write HTML report ─────────────────────────────────────────────────
       const reportPath = writeVisualForgeEtlReport(reportEntries);
       console.log(`\nETL Validation report: ${reportPath}`);
+
+      // ── Write ETL marker for data-validation dependency ─────────────────
+      const etlEntries = reportEntries.filter(e => e.step.startsWith('TC-') && !e.step.includes('Login') && !e.step.includes('Metadata') && !e.step.includes('Sync stats'));
+      writeEtlMarker({
+        environment: environment.toUpperCase(),
+        completedAt: new Date().toISOString(),
+        toolsRun: etlEntries.length,
+        toolsSucceeded: etlEntries.filter(e => e.status === 'PASSED').length,
+        toolsFailed: etlEntries.filter(e => e.status === 'FAILED').length,
+      });
 
       // ── Final assertion ───────────────────────────────────────────────────
       const failures = reportEntries
