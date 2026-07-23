@@ -42,6 +42,7 @@ import {
   copilotUserMetricsQuery,
   claudeUserMetricsQuery,
 } from '../utils/tokenomics-raw-queries';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 const ADOBE_EMAIL = 'opsera-sup@adobe.com';
 const CATALOG = process.env.DATABRICKS_CATALOG || 'adobe_prod';
@@ -363,6 +364,7 @@ test.describe(`[ADOBE PROD] DVI Data Validation`, () => {
   const screenshotPaths: string[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
     ensureDirs();
     db = await createDatabricksClient();
     const { email, password } = envConfig;

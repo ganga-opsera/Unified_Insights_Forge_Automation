@@ -52,6 +52,32 @@ const DATE_BUTTON_TESTID = 'concept-filters-date-button';
 const SUBTAB_CONTAINER_TESTID = 'devprod-tab';
 
 // ---------------------------------------------------------------------------
+// Share popup dismiss helper
+// ---------------------------------------------------------------------------
+
+/**
+ * Dismisses the share popup if it is open.
+ * The vf-share-popup__backdrop overlay intercepts pointer events and blocks
+ * clicks on concept pills / sub-tabs. Close it with Escape, then verify
+ * the backdrop is gone before proceeding.
+ */
+async function dismissSharePopup(page: Page) {
+  const backdrop = page.locator('.vf-share-popup__backdrop');
+  if (await backdrop.isVisible({ timeout: 500 }).catch(() => false)) {
+    // Try Escape first — most reliable
+    await page.keyboard.press('Escape');
+    await backdrop.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {});
+
+    // Fallback: click the Close button if backdrop is still visible
+    if (await backdrop.isVisible({ timeout: 300 }).catch(() => false)) {
+      const closeBtn = page.locator('.vf-share-popup__backdrop, [aria-label="Close"]').first();
+      await closeBtn.click({ force: true }).catch(() => {});
+      await backdrop.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {});
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Dynamic discovery helpers
 // ---------------------------------------------------------------------------
 
@@ -284,6 +310,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
           const stepErrors: string[] = [];
 
           try {
+            await dismissSharePopup(page);
             await concept.locator.scrollIntoViewIfNeeded();
             await concept.locator.click();
             await waitForVisualForgeApiSettle(page);
@@ -308,6 +335,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
               const subErrors: string[] = [];
 
               try {
+                await dismissSharePopup(page);
                 await subTab.locator.scrollIntoViewIfNeeded();
                 await subTab.locator.click();
                 await waitForVisualForgeApiSettle(page);
@@ -333,6 +361,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
         const stepErrors: string[] = [];
 
         try {
+          await dismissSharePopup(page);
           const outerTab = nav.getByTestId(LOOP_OUTER_TESTID);
           await expect(outerTab).toBeVisible({ timeout: 10_000 });
           await outerTab.click();
@@ -369,6 +398,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
           const stepErrors: string[] = [];
 
           try {
+            await dismissSharePopup(page);
             await concept.locator.scrollIntoViewIfNeeded();
             await concept.locator.click();
             await waitForVisualForgeApiSettle(page);
@@ -393,6 +423,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
               const subErrors: string[] = [];
 
               try {
+                await dismissSharePopup(page);
                 await subTab.locator.scrollIntoViewIfNeeded();
                 await subTab.locator.click();
                 await waitForVisualForgeApiSettle(page);

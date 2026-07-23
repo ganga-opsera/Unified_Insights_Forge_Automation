@@ -28,6 +28,7 @@ import * as path from 'path';
 import { createApiClientForCredentials, type ApiClient } from '../utils/visualforge-api-client';
 import { resolveVisualForgeEnvConfig, type VisualForgeEnvConfig } from '../utils/visualforge-env';
 import { captureFullPageByScrolling } from '../utils/screenshot-utils';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 // ── Environment config (explicit Elevance PROD) ──────────────────────────
 const envConfig: VisualForgeEnvConfig = (() => {
@@ -209,6 +210,7 @@ test.describe(`[ELEVANCE PROD] AI Code Comparison — Full Validation`, () => {
   let apiTools: string[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
     ensureDirs();
     const { email, password } = envConfig;
     console.log(`[Auth] Logging in as ${email} (${envConfig.environment})`);

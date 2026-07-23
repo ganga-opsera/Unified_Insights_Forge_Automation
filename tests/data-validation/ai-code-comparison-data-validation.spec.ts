@@ -44,6 +44,7 @@ import {
   languageDistributionQuery,
   type DateRange,
 } from '../utils/ai-comparison-raw-queries';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 const envConfig = resolveVisualForgeEnvConfig();
 const { environment } = envConfig;
@@ -286,6 +287,7 @@ test.describe(`[${environment.toUpperCase()}] AI Code Comparison — Complete E2
   let apiTools: string[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
     ensureDirs();
     db = await createDatabricksClient();
     const { email, password } = envConfig;
