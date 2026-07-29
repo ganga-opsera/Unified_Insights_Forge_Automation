@@ -39,14 +39,19 @@ import {
   type VisualForgeNavigationReportEntry,
 } from './utils/visualforge-test-utils';
 import { resolveRbacCredentials } from './utils/visualforge-rbac-credentials';
+import { writeEtlMarker } from './utils/etl-prerequisite-check';
 
 // ── Config ──────────────────────────────────────────────────────────────────
 
 const envConfig = resolveVisualForgeEnvConfig();
 const { environment } = envConfig;
 
-// Use the site-admin credential (ETL Control is admin-only)
-const adminCreds = resolveRbacCredentials(environment).find(c => c.role === 'site-admin')!;
+// Environments without dedicated RBAC env vars use their own admin account.
+const ENVS_WITH_OWN_ADMIN: ReadonlySet<string> = new Set(['playground', 'elevance', 'honeywell', 'adobe']);
+
+const adminCreds = ENVS_WITH_OWN_ADMIN.has(environment)
+  ? { role: 'site-admin' as const, label: `${environment} Admin`, email: envConfig.email, password: envConfig.password }
+  : resolveRbacCredentials(environment).find(c => c.role === 'site-admin')!;
 
 // How long to wait for a single ETL run to leave RUNNING state (ms)
 // RUNNING ETLs that were already in progress at test start get a longer
@@ -783,6 +788,16 @@ test.describe(`ETL Control Center – Validation › [${environment.toUpperCase(
       // ── Write HTML report ─────────────────────────────────────────────────
       const reportPath = writeVisualForgeEtlReport(reportEntries);
       console.log(`\nETL Validation report: ${reportPath}`);
+
+      // ── Write ETL marker for data-validation dependency ─────────────────
+      const etlEntries = reportEntries.filter(e => e.step.startsWith('TC-') && !e.step.includes('Login') && !e.step.includes('Metadata') && !e.step.includes('Sync stats'));
+      writeEtlMarker({
+        environment: environment.toUpperCase(),
+        completedAt: new Date().toISOString(),
+        toolsRun: etlEntries.length,
+        toolsSucceeded: etlEntries.filter(e => e.status === 'PASSED').length,
+        toolsFailed: etlEntries.filter(e => e.status === 'FAILED').length,
+      });
 
       // ── Final assertion ───────────────────────────────────────────────────
       const failures = reportEntries

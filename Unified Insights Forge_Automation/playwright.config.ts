@@ -6,6 +6,21 @@ import { resolveVisualForgeEnvConfig } from './tests/utils/visualforge-env';
 
 const visualForgeEnv = resolveVisualForgeEnvConfig();
 
+// Determine if ETL should be triggered before data validation.
+// ETL prerequisite runs for 'test' and 'uat' environments by default.
+// Set SKIP_ETL_PREREQUISITE=true to bypass.
+const env = (process.env.VISUAL_FORGE_ENV ?? 'test').toLowerCase();
+const skipEtl = process.env.SKIP_ETL_PREREQUISITE === 'true';
+const etlApplicableEnvs = ['test', 'uat', 'playground', 'prod'];
+const shouldRunEtlFirst = etlApplicableEnvs.includes(env) && !skipEtl;
+
+const sharedUse = {
+  ...devices['Desktop Chrome'],
+  launchOptions: {
+    args: ['--incognito']
+  }
+};
+
 export default defineConfig({
   testDir: './tests',
   globalSetup:    './tests/global-setup',
@@ -37,17 +52,33 @@ export default defineConfig({
     navigationTimeout: 60_000
   },
   projects: [
+    // ── ETL Prerequisite — runs ETL sync before data validation tests ───
+    // Only created for environments where ETL is applicable.
+    ...(shouldRunEtlFirst ? [{
+      name: 'etl-prerequisite',
+      testMatch: /visualforge-etl-validation\.spec\.ts/,
+      timeout: 35 * 60_000,
+      use: sharedUse,
+    }] : []),
+
+    // ── Data Validation — depends on ETL prerequisite ──────────────────
+    // These tests validate Databricks → ETL → API data pipeline.
+    // When ETL prerequisite is enabled, it runs first to ensure fresh data.
+    {
+      name: 'data-validation',
+      testDir: './tests/data-validation',
+      ...(shouldRunEtlFirst ? { dependencies: ['etl-prerequisite'] } : {}),
+      use: sharedUse,
+    },
+
+    // ── Default — all other tests (RBAC, tab nav, persona views, etc.) ──
     {
       name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        // Each test already gets an isolated context (no shared cookies/storage).
-        // --incognito ensures the Chrome process itself starts in private mode,
-        // preventing any profile-level cache or extension interference.
-        launchOptions: {
-          args: ['--incognito']
-        }
-      }
-    }
+      testIgnore: [
+        '**/data-validation/**',
+        ...(shouldRunEtlFirst ? ['**/visualforge-etl-validation.spec.ts'] : []),
+      ],
+      use: sharedUse,
+    },
   ]
 });

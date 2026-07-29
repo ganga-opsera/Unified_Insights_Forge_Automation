@@ -21,6 +21,7 @@ import { createApiClientForCredentials, type ApiClient } from '../utils/visualfo
 import { resolveVisualForgeEnvConfig, buildVisualForgeEntryUrl } from '../utils/visualforge-env';
 import { signInToVisualForge } from '../utils/visualforge-login-utils';
 import { captureFullPageByScrolling } from '../utils/screenshot-utils';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 // Always use Elevance PROD — this test is Elevance-specific regardless of .env
 const envConfig = (() => {
@@ -509,6 +510,7 @@ test.describe(`[ELEVANCE PROD] DVI Data Validation`, () => {
   const screenshotPaths: string[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
     ensureDirs();
 
     rawData = JSON.parse(fs.readFileSync(RAW_DATA_PATH, 'utf8')) as ElevanceRawData;
