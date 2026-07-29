@@ -46,9 +46,11 @@ import { writeEtlMarker } from './utils/etl-prerequisite-check';
 const envConfig = resolveVisualForgeEnvConfig();
 const { environment } = envConfig;
 
-// Playground uses its own admin account; all other envs use the RBAC site-admin credential.
-const adminCreds = environment === 'playground'
-  ? { role: 'site-admin' as const, label: 'Playground Admin', email: envConfig.email, password: envConfig.password }
+// Environments without dedicated RBAC env vars use their own admin account.
+const ENVS_WITH_OWN_ADMIN: ReadonlySet<string> = new Set(['playground', 'elevance', 'honeywell', 'adobe']);
+
+const adminCreds = ENVS_WITH_OWN_ADMIN.has(environment)
+  ? { role: 'site-admin' as const, label: `${environment} Admin`, email: envConfig.email, password: envConfig.password }
   : resolveRbacCredentials(environment).find(c => c.role === 'site-admin')!;
 
 // How long to wait for a single ETL run to leave RUNNING state (ms)
