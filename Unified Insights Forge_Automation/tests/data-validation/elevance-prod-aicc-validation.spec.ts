@@ -34,6 +34,7 @@ import * as path from 'path';
 import { createApiClientForCredentials, type ApiClient, expectOkJson } from '../utils/visualforge-api-client';
 import { resolveVisualForgeEnvConfig, type VisualForgeEnvConfig } from '../utils/visualforge-env';
 import { captureFullPageByScrolling } from '../utils/screenshot-utils';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 // ── Environment config ─────────────────────────────────────────────────────
 const envConfig: VisualForgeEnvConfig = (() => {
@@ -312,6 +313,7 @@ test.describe(`[ELEVANCE PROD] AI Code Assistants Validation`, () => {
   const screenshotPaths: string[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
     ensureDirs();
 
     if (fs.existsSync(RAW_DATA_PATH)) {

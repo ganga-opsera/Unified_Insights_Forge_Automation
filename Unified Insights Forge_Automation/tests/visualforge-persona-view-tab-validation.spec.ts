@@ -51,6 +51,30 @@ const TIER_LEADERSHIP_TESTID = 'vf-pillnav-tier-leadership';
 const DATE_BUTTON_TESTID = 'concept-filters-date-button';
 
 // ---------------------------------------------------------------------------
+// Share popup dismiss helper
+// ---------------------------------------------------------------------------
+
+/**
+ * Dismisses the share popup if it is open.
+ * The vf-share-popup__backdrop overlay intercepts pointer events and blocks
+ * clicks on persona pills / tier tabs. Close it with Escape, then verify
+ * the backdrop is gone before proceeding.
+ */
+async function dismissSharePopup(page: Page) {
+  const backdrop = page.locator('.vf-share-popup__backdrop');
+  if (await backdrop.isVisible({ timeout: 500 }).catch(() => false)) {
+    await page.keyboard.press('Escape');
+    await backdrop.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {});
+
+    if (await backdrop.isVisible({ timeout: 300 }).catch(() => false)) {
+      const closeBtn = page.locator('.vf-share-popup__backdrop, [aria-label="Close"]').first();
+      await closeBtn.click({ force: true }).catch(() => {});
+      await backdrop.waitFor({ state: 'hidden', timeout: 3_000 }).catch(() => {});
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Dynamic discovery helpers
 // ---------------------------------------------------------------------------
 
@@ -271,6 +295,7 @@ test.describe(`Persona Views – tab validation › ${user.label}`, () => {
           const stepErrors: string[] = [];
 
           try {
+            await dismissSharePopup(page);
             await persona.locator.scrollIntoViewIfNeeded();
             await persona.locator.click();
             await waitForVisualForgeApiSettle(page);
@@ -297,6 +322,7 @@ test.describe(`Persona Views – tab validation › ${user.label}`, () => {
         } else {
           console.log(`\nSwitching to second tier: "${secondTier.label}"`);
           try {
+            await dismissSharePopup(page);
             await secondTier.locator.scrollIntoViewIfNeeded();
             await secondTier.locator.click();
             await waitForVisualForgeApiSettle(page);
@@ -333,7 +359,7 @@ test.describe(`Persona Views – tab validation › ${user.label}`, () => {
           const stepErrors: string[] = [];
 
           try {
-            // scrollIntoViewIfNeeded handles the horizontal scroll bar on Persona tier
+            await dismissSharePopup(page);
             await persona.locator.scrollIntoViewIfNeeded();
             await persona.locator.click();
             await waitForVisualForgeApiSettle(page);

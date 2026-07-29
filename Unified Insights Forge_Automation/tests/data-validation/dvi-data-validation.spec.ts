@@ -50,6 +50,7 @@ import {
   copilotUserMetricsQuery,
   claudeUserMetricsQuery,
 } from '../utils/tokenomics-raw-queries';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 const envConfig = resolveVisualForgeEnvConfig();
 const { environment } = envConfig;
@@ -386,6 +387,7 @@ test.describe(`[${environment.toUpperCase()}] DVI Data Validation`, () => {
   const screenshotPaths: string[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
     ensureDirs();
     db = await createDatabricksClient();
     const { email, password } = envConfig;

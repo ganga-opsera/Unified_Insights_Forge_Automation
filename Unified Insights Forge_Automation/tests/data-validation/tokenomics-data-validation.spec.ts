@@ -25,6 +25,8 @@ import * as path from 'path';
 import { createDatabricksClient, type DatabricksClient } from '../utils/databricks-sql-client';
 import { createApiClientForCredentials, expectOkJson, type ApiClient } from '../utils/visualforge-api-client';
 import { resolveVisualForgeEnvConfig } from '../utils/visualforge-env';
+import { signInToVisualForge } from '../utils/visualforge-login-utils';
+import { captureFullPageByScrolling } from '../utils/screenshot-utils';
 import {
   consumptionLayerDevSummaryQuery,
   rawCursorUsagePerUserQuery,
@@ -38,6 +40,7 @@ import {
   tableRowCountQuery,
   type DateRange,
 } from '../utils/tokenomics-raw-queries';
+import { checkEtlPrerequisite } from '../utils/etl-prerequisite-check';
 
 const envConfig = resolveVisualForgeEnvConfig();
 const { environment } = envConfig;
@@ -47,6 +50,9 @@ const yesterday = new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000);
 const toDate = yesterday.toISOString().split('T')[0];
 const fromDate = new Date(yesterday.getTime() - 89 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 const DATE_RANGE: DateRange = { fromDate, toDate };
+
+const REPORTS_DIR = path.join(process.cwd(), 'reports');
+const SCREENSHOTS_DIR = path.join(REPORTS_DIR, 'screenshots');
 
 const CATALOG = process.env.DATABRICKS_CATALOG || 'opsera_test';
 const TOP_N = 10;
@@ -217,13 +223,145 @@ function writeDataValidationSummary(defects: DataValidationDefect[]) {
   );
 }
 
+// ── HTML Report Generator ───────────────────────────────────────────────────
+
+function generateTokenomicsHtmlReport(
+  allResults: ValidationRow[],
+  screenshots: string[],
+) {
+  const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16);
+  const passed = allResults.filter(r => r.status === 'PASS').length;
+  const failed = allResults.filter(r => r.status === 'FAIL').length;
+  const info   = allResults.filter(r => r.status === 'INFO').length;
+  const skipped = allResults.filter(r => r.status === 'SKIP').length;
+  const total  = allResults.length;
+
+  function badge(status: string): string {
+    const c: Record<string, string> = { PASS: '#28a745', FAIL: '#dc3545', INFO: '#17a2b8', SKIP: '#6c757d' };
+    return `<span style="display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:${c[status] ?? '#6c757d'};color:#fff">${status}</span>`;
+  }
+
+  const screenshotHtml = screenshots.map(s => {
+    try {
+      const imgData = fs.readFileSync(s);
+      return `<div style="margin:12px 0">
+        <p style="font-size:12px;color:#6b7280;margin-bottom:4px"><strong>${path.basename(s)}</strong></p>
+        <img src="data:image/png;base64,${imgData.toString('base64')}" alt="${path.basename(s)}" style="max-width:100%;border:1px solid #e5e7eb;border-radius:8px" />
+      </div>`;
+    } catch {
+      const rel = path.relative(REPORTS_DIR, s);
+      return `<div style="margin:12px 0">
+        <p style="font-size:12px;color:#6b7280;margin-bottom:4px"><strong>${path.basename(s)}</strong></p>
+        <img src="${rel}" alt="${path.basename(s)}" style="max-width:100%;border:1px solid #e5e7eb;border-radius:8px" />
+      </div>`;
+    }
+  }).join('\n');
+
+  // Group results by developer
+  const grouped = new Map<string, ValidationRow[]>();
+  for (const r of allResults) {
+    const arr = grouped.get(r.developer) ?? [];
+    arr.push(r);
+    grouped.set(r.developer, arr);
+  }
+
+  let tableRows = '';
+  for (const [dev, rows] of grouped) {
+    const shortDev = dev.split('@')[0];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const devCell = i === 0 ? `<td rowspan="${rows.length}" style="font-weight:600">${shortDev}</td>` : '';
+      const rawStr = r.rawValue >= 0 ? Math.round(r.rawValue).toLocaleString() : '—';
+      const apiStr = r.apiValue >= 0 ? Math.round(r.apiValue).toLocaleString() : '—';
+      tableRows += `<tr>${devCell}<td>${r.metric}</td><td style="text-align:right">${rawStr}</td><td style="text-align:right">${apiStr}</td><td style="text-align:center">${badge(r.status)}</td><td style="text-align:right">${r.diff}</td><td style="font-size:11px;color:#6b7280">${r.notes}</td></tr>\n`;
+    }
+  }
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tokenomics Data Validation Report — ${environment.toUpperCase()} — ${ts}</title>
+<style>
+  :root { --pass: #28a745; --fail: #dc3545; --info: #17a2b8; --bg: #f8f9fa; --card: #fff; --border: #dee2e6; --text: #212529; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin: 28px 0 12px; border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; background: var(--card); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+  th { background: #343a40; color: #fff; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
+  tr:last-child td { border-bottom: none; }
+  .meta { font-size: 13px; color: #6c757d; margin-bottom: 4px; }
+  code { background: #e9ecef; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 16px 0; }
+  .summary-card { background: var(--card); border-radius: 8px; padding: 16px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .summary-card .num { font-size: 32px; font-weight: 700; }
+  .summary-card .label { font-size: 12px; color: #6c757d; margin-top: 4px; }
+  .progress-bar { width: 100%; height: 24px; background: #e9ecef; border-radius: 12px; overflow: hidden; display: flex; margin: 10px 0; }
+  .progress-bar .seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Tokenomics Data Validation Report</h1>
+<p class="meta">Environment: <strong>${environment.toUpperCase()}</strong> &nbsp;|&nbsp; Catalog: <strong>${CATALOG}</strong> &nbsp;|&nbsp; Date Range: <strong>${fromDate} → ${toDate}</strong></p>
+<p class="meta">Pipeline: Databricks <code>consumption_layer</code> → ETL (<code>syncComputeVelocity</code>) → API (<code>/compute-velocity</code>)</p>
+<p class="meta">Generated: <strong>${new Date().toISOString()}</strong></p>
+
+<div class="summary-grid">
+  <div class="summary-card"><div class="num">${total}</div><div class="label">Total Checks</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--pass)">${passed}</div><div class="label">Passed</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--fail)">${failed}</div><div class="label">Failed</div></div>
+  <div class="summary-card"><div class="num" style="color:var(--info)">${info}</div><div class="label">Info</div></div>
+  <div class="summary-card"><div class="num" style="color:#6c757d">${skipped}</div><div class="label">Skipped</div></div>
+</div>
+
+<div class="progress-bar">
+  ${passed > 0 ? `<div class="seg" style="width:${(passed / total * 100).toFixed(0)}%;background:var(--pass)">${passed} pass</div>` : ''}
+  ${failed > 0 ? `<div class="seg" style="width:${(failed / total * 100).toFixed(0)}%;background:var(--fail)">${failed} fail</div>` : ''}
+  ${info > 0 ? `<div class="seg" style="width:${(info / total * 100).toFixed(0)}%;background:var(--info)">${info} info</div>` : ''}
+  ${skipped > 0 ? `<div class="seg" style="width:${(skipped / total * 100).toFixed(0)}%;background:#6c757d">${skipped} skip</div>` : ''}
+</div>
+
+<h2>1. Per-Developer Validation Details</h2>
+<table>
+  <tr><th>Developer</th><th>Metric</th><th>Databricks</th><th>API</th><th>Status</th><th>Diff</th><th>Notes</th></tr>
+  ${tableRows}
+</table>
+
+${screenshots.length > 0 ? `
+<h2>2. Dashboard Screenshots (${screenshots.length} captured)</h2>
+<p class="meta">Screenshots cover: KPI Strip, Commits &amp; PRs, Issues, Cycle Time, AI Requests &amp; Completions, Team Breakdown, and Maker View</p>
+${screenshotHtml}
+` : '<h2>2. Dashboard Screenshots</h2><p class="meta">No screenshots captured (screenshot test may have been skipped)</p>'}
+
+<p style="margin-top:30px;font-size:12px;color:#6c757d;border-top:1px solid var(--border);padding-top:12px;">
+  Generated: ${new Date().toISOString()} &nbsp;|&nbsp; Environment: ${environment.toUpperCase()} &nbsp;|&nbsp; Catalog: ${CATALOG} &nbsp;|&nbsp; Automation: Playwright + Databricks SQL
+</p>
+</body>
+</html>`;
+
+  const reportPath = path.join(REPORTS_DIR, `tokenomics-data-validation-report-${ts}.html`);
+  fs.writeFileSync(reportPath, html);
+  console.log(`[Report] Tokenomics validation HTML report: ${reportPath} (${(fs.statSync(reportPath).size / 1024).toFixed(0)} KB)`);
+}
+
 // ── Tests ───────────────────────────────────────────────────────────────────
+
+test.describe.configure({ mode: 'serial' });
 
 test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () => {
   let db: DatabricksClient;
   let api: ApiClient;
+  const screenshotPaths: string[] = [];
+  const allReportResults: ValidationRow[] = [];
 
   test.beforeAll(async () => {
+    checkEtlPrerequisite(environment);
+    [REPORTS_DIR, SCREENSHOTS_DIR].forEach(d => {
+      if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
+    });
     db = await createDatabricksClient();
     const { email, password } = envConfig;
     console.log(`[Auth] Logging in as ${email} (${environment})`);
@@ -231,8 +369,140 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
   });
 
   test.afterAll(async () => {
+    generateTokenomicsHtmlReport(allReportResults, screenshotPaths);
     await db?.close();
     await api?.cleanup();
+    console.log(`\n[Screenshots] Total captured: ${screenshotPaths.length}`);
+    screenshotPaths.forEach(p => console.log(`  → ${p}`));
+  });
+
+  // ── Screenshot: Login & capture Tokenomics dashboard (all chart tabs) ──
+
+  const CHART_TABS = [
+    { label: 'Commits & PRs', slug: 'commits-prs' },
+    { label: 'Issues', slug: 'issues' },
+    { label: 'Cycle Time', slug: 'cycle-time' },
+    { label: 'AI Requests & Completions', slug: 'ai-requests' },
+  ];
+
+  test('Capture Tokenomics dashboard screenshots — all chart tabs', async ({ browser }) => {
+    test.setTimeout(300_000);
+    try {
+      const context = await browser.newContext({ ignoreHTTPSErrors: true });
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 1920, height: 1080 });
+
+      const { baseUrl, entryPath, email, password } = envConfig;
+      console.log(`[Screenshot] Signing in to ${baseUrl}${entryPath}`);
+      await signInToVisualForge(page, email, password);
+      await page.waitForTimeout(3000);
+
+      const tokUrl = `${baseUrl}${entryPath}/app/dashboard?concept=compute-velocity`;
+      console.log(`[Screenshot] Navigating to Tokenomics: ${tokUrl}`);
+      await page.goto(tokUrl, { waitUntil: 'load', timeout: 90000 });
+      await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+      await page.waitForTimeout(10000);
+
+      const ts = new Date().toISOString().replace(/[:.]/g, '-');
+
+      // Screenshot 1: KPI strip (hero tiles) — viewport only, no scroll
+      const kpiShot = path.join(SCREENSHOTS_DIR, `tokenomics-kpi-strip-${ts}.png`);
+      await page.screenshot({ path: kpiShot, fullPage: false });
+      screenshotPaths.push(kpiShot);
+      console.log(`[Screenshot] KPI strip (viewport): ${kpiShot}`);
+
+      // Screenshot 2: Full-page of default tab (Commits & PRs)
+      const fullShot = path.join(SCREENSHOTS_DIR, `tokenomics-fullpage-commits-prs-${ts}.png`);
+      await captureFullPageByScrolling(page, fullShot, { scrollDelay: 2000, bottomDelay: 4000 });
+      screenshotPaths.push(fullShot);
+      console.log(`[Screenshot] Full-page (Commits & PRs): ${fullShot}`);
+
+      // Screenshots 3-5: Click each remaining chart tab and capture
+      for (const tab of CHART_TABS.slice(1)) {
+        try {
+          const tabBtn = page.locator('button.dpt-metric-tab').filter({ hasText: tab.label });
+          if (await tabBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+            await tabBtn.click();
+            console.log(`[Screenshot] Clicked chart tab: ${tab.label}`);
+            await page.waitForTimeout(5000);
+            await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+
+            const tabShot = path.join(SCREENSHOTS_DIR, `tokenomics-fullpage-${tab.slug}-${ts}.png`);
+            await captureFullPageByScrolling(page, tabShot, { scrollDelay: 2000, bottomDelay: 4000 });
+            screenshotPaths.push(tabShot);
+            console.log(`[Screenshot] Full-page (${tab.label}): ${tabShot}`);
+          } else {
+            console.warn(`[Screenshot] Tab "${tab.label}" not visible — skipping`);
+          }
+        } catch (tabErr) {
+          console.warn(`[Screenshot] Tab "${tab.label}" capture failed: ${String(tabErr)}`);
+        }
+      }
+
+      // Screenshot 6: Team Breakdown view
+      try {
+        const teamPill = page.locator('button').filter({ hasText: /By Team/i });
+        if (await teamPill.isVisible({ timeout: 3000 }).catch(() => false)) {
+          await teamPill.click();
+          console.log('[Screenshot] Switched to Team Breakdown');
+          await page.waitForTimeout(5000);
+          await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+
+          const teamShot = path.join(SCREENSHOTS_DIR, `tokenomics-team-breakdown-${ts}.png`);
+          await captureFullPageByScrolling(page, teamShot, { scrollDelay: 2000, bottomDelay: 3000 });
+          screenshotPaths.push(teamShot);
+          console.log(`[Screenshot] Team Breakdown: ${teamShot}`);
+
+          // Switch back to Individual
+          const indPill = page.locator('button').filter({ hasText: /Individual/i });
+          if (await indPill.isVisible({ timeout: 2000 }).catch(() => false)) {
+            await indPill.click();
+            await page.waitForTimeout(2000);
+          }
+        }
+      } catch (teamErr) {
+        console.warn(`[Screenshot] Team Breakdown capture failed: ${String(teamErr)}`);
+      }
+
+      // Screenshot 7: Maker View panel for first developer
+      try {
+        // Switch back to Commits & PRs tab
+        const commitTab = page.locator('button.dpt-metric-tab').filter({ hasText: 'Commits & PRs' });
+        if (await commitTab.isVisible({ timeout: 3000 }).catch(() => false)) {
+          await commitTab.click();
+          await page.waitForTimeout(3000);
+        }
+
+        // Click "Maker View" toggle
+        const makerToggle = page.locator('button').filter({ hasText: /Maker View/i });
+        if (await makerToggle.isVisible({ timeout: 3000 }).catch(() => false)) {
+          await makerToggle.click();
+          console.log('[Screenshot] Switched to Maker View mode');
+          await page.waitForTimeout(2000);
+
+          // Click first developer row to expand Maker panel
+          const firstDevRow = page.locator('tr[data-row-key], tr.dpt-dev-row').first();
+          if (await firstDevRow.isVisible({ timeout: 3000 }).catch(() => false)) {
+            await firstDevRow.click();
+            console.log('[Screenshot] Expanded first developer Maker View');
+            await page.waitForTimeout(5000);
+            await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+
+            const makerShot = path.join(SCREENSHOTS_DIR, `tokenomics-maker-view-${ts}.png`);
+            await captureFullPageByScrolling(page, makerShot, { scrollDelay: 2000, bottomDelay: 4000 });
+            screenshotPaths.push(makerShot);
+            console.log(`[Screenshot] Maker View panel: ${makerShot}`);
+          }
+        }
+      } catch (makerErr) {
+        console.warn(`[Screenshot] Maker View capture failed: ${String(makerErr)}`);
+      }
+
+      await context.close();
+      console.log(`[Screenshot] ✅ Captured ${screenshotPaths.length} screenshots total`);
+    } catch (err) {
+      console.warn(`[Screenshot] Capture failed (non-blocking): ${String(err)}`);
+    }
   });
 
   test('Smoke: Databricks connectivity', async () => {
@@ -332,6 +602,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — Full Developer Report', results);
+    allReportResults.push(...results);
 
     const commitResults = results.filter(r => r.metric === 'Commits');
     const commitFails = commitResults.filter(r => r.status === 'FAIL');
@@ -430,6 +701,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — AI Tokens', results);
+    allReportResults.push(...results);
   });
 
   test('AI Commits: consumption_layer vs API — top 10 developers', async () => {
@@ -467,6 +739,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — AI Commits by Tool', results);
+    allReportResults.push(...results);
   });
 
   // ── ISSUES: Jira resolved issues per assignee ─────────────────────────────
@@ -536,6 +809,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — Jira Issues & Features Shipped', results);
+    allReportResults.push(...results);
 
     const issueFails = results.filter(r => r.metric === 'Issues Resolved' && r.status === 'FAIL');
     const featFails  = results.filter(r => r.metric === 'Features Shipped' && r.status === 'FAIL');
@@ -684,6 +958,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — AI Tab Completions & LOC (All AI)', results);
+    allReportResults.push(...results);
 
     const aiLocFails = results.filter(r => r.metric === 'LOC (All AI)' && r.status === 'FAIL');
     expect.soft(
@@ -758,6 +1033,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — AI Requests (Multi-tool Tokens)', results);
+    allReportResults.push(...results);
   });
 
   // ── AI-Assisted Commits: per-tool commit flags vs API ─────────────────────
@@ -818,6 +1094,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — AI-Assisted Commits', results);
+    allReportResults.push(...results);
 
     const aiCommitFails = results.filter(r => r.status === 'FAIL');
     expect.soft(
@@ -873,6 +1150,7 @@ test.describe(`[${environment.toUpperCase()}] Tokenomics Data Validation`, () =>
     }
 
     printReport('TOKENOMICS DATA VALIDATION — AI Tool Requests', results);
+    allReportResults.push(...results);
 
     const toolReqFails = results.filter(r => r.status === 'FAIL');
     expect.soft(
