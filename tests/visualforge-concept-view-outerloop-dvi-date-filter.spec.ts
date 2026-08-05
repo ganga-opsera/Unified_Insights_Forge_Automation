@@ -22,6 +22,7 @@ import {
 } from './utils/visualforge-env';
 import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
+  LOAD_TIME_THRESHOLD_MS,
   waitForVisualForgeApiSettle,
   waitForVisualForgePageLoad,
   writeVisualForgeConceptDateFilterReport,
@@ -186,12 +187,16 @@ async function loginAndGoToDVIConceptView(page: Page, email: string, password: s
 // Report entry helpers
 // ---------------------------------------------------------------------------
 
-function passed(step: string, endUrl: string, notes: string[] = []): VisualForgeNavigationReportEntry {
-  return { step, status: 'PASSED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors: notes };
+function passed(step: string, endUrl: string, notes: string[] = [], loadMs?: number): VisualForgeNavigationReportEntry {
+  const thresholdErr = loadMs !== undefined && loadMs > LOAD_TIME_THRESHOLD_MS
+    ? `⏱ Load time ${loadMs.toLocaleString()}ms exceeds 10s threshold` : undefined;
+  return { step, status: thresholdErr ? 'FAILED' : 'PASSED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors: thresholdErr ? [...notes, thresholdErr] : notes, ...(loadMs !== undefined ? { loadMs } : {}) };
 }
 
-function failed(step: string, endUrl: string, errors: string[]): VisualForgeNavigationReportEntry {
-  return { step, status: 'FAILED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors };
+function failed(step: string, endUrl: string, errors: string[], loadMs?: number): VisualForgeNavigationReportEntry {
+  const thresholdErr = loadMs !== undefined && loadMs > LOAD_TIME_THRESHOLD_MS
+    ? `⏱ Load time ${loadMs.toLocaleString()}ms exceeds 10s threshold` : undefined;
+  return { step, status: 'FAILED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors: thresholdErr ? [...errors, thresholdErr] : errors, ...(loadMs !== undefined ? { loadMs } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -450,9 +455,10 @@ test.describe(`Concept Views – Outer Loop / DVI – date filter › ${user.lab
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs30 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 30 days" settled in ${loadMs30}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 30 days"', pageUrl, errors) : passed('Selected "Last 30 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 30 days"', pageUrl, errors, loadMs30) : passed('Selected "Last 30 days"', pageUrl, [], loadMs30));
     }
     const getDateCalls = dateInterceptor.get;
 
@@ -519,9 +525,10 @@ test.describe(`Concept Views – Outer Loop / DVI – date filter › ${user.lab
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs7 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 7 days" settled in ${loadMs7}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 7 days"', pageUrl, errors) : passed('Selected "Last 7 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 7 days"', pageUrl, errors, loadMs7) : passed('Selected "Last 7 days"', pageUrl, [], loadMs7));
     }
     const getDateCalls = dateInterceptor.get;
 
@@ -586,9 +593,10 @@ test.describe(`Concept Views – Outer Loop / DVI – date filter › ${user.lab
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs60 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 60 days" settled in ${loadMs60}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 60 days"', pageUrl, errors) : passed('Selected "Last 60 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 60 days"', pageUrl, errors, loadMs60) : passed('Selected "Last 60 days"', pageUrl, [], loadMs60));
     }
 
     {
@@ -648,9 +656,10 @@ test.describe(`Concept Views – Outer Loop / DVI – date filter › ${user.lab
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs180 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 180 days" settled in ${loadMs180}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 180 days"', pageUrl, errors) : passed('Selected "Last 180 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 180 days"', pageUrl, errors, loadMs180) : passed('Selected "Last 180 days"', pageUrl, [], loadMs180));
     }
 
     {
@@ -710,9 +719,10 @@ test.describe(`Concept Views – Outer Loop / DVI – date filter › ${user.lab
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs270 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 270 days" settled in ${loadMs270}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 270 days"', pageUrl, errors) : passed('Selected "Last 270 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 270 days"', pageUrl, errors, loadMs270) : passed('Selected "Last 270 days"', pageUrl, [], loadMs270));
     }
 
     {
@@ -772,9 +782,10 @@ test.describe(`Concept Views – Outer Loop / DVI – date filter › ${user.lab
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMsMonth = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "This Month" settled in ${loadMsMonth}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "This Month"', pageUrl, errors) : passed('Selected "This Month"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "This Month"', pageUrl, errors, loadMsMonth) : passed('Selected "This Month"', pageUrl, [], loadMsMonth));
     }
 
     {
@@ -849,10 +860,11 @@ test.describe(`Concept Views – Outer Loop / DVI – date filter › ${user.lab
         } catch (e) {
           errors.push((e as Error).message);
         }
-        await waitForVisualForgeApiSettle(page);
+        const sweepLoadMs = await waitForVisualForgeApiSettle(page);
+        console.log(`  ⏱ [n-1 sweep] "${preset.label}" settled in ${sweepLoadMs}ms`);
         reportEntries.push(errors.length
-          ? failed(`[n-1 sweep] Selected "${preset.label}"`, pageUrl, errors)
-          : passed(`[n-1 sweep] Selected "${preset.label}"`, pageUrl));
+          ? failed(`[n-1 sweep] Selected "${preset.label}"`, pageUrl, errors, sweepLoadMs)
+          : passed(`[n-1 sweep] Selected "${preset.label}"`, pageUrl, [], sweepLoadMs));
       }
 
       // Chip end date = n-1

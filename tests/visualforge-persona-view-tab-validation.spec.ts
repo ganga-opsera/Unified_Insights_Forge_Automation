@@ -22,6 +22,7 @@ import {
 } from './utils/visualforge-env';
 import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
+  LOAD_TIME_THRESHOLD_MS,
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
   waitForVisualForgePageLoad,
@@ -179,17 +180,23 @@ function buildEntry(
   startUrl: string,
   endUrl: string,
   apiCalls: VisualForgeApiCall[],
-  extraErrors: string[] = []
+  extraErrors: string[] = [],
+  loadMs?: number
 ): VisualForgeNavigationReportEntry {
   const failedCalls = apiCalls.filter(c => c.status >= 400);
+  const thresholdErr = loadMs !== undefined && loadMs > LOAD_TIME_THRESHOLD_MS
+    ? `⏱ Load time ${loadMs.toLocaleString()}ms exceeds 10s threshold`
+    : undefined;
+  const allErrors = thresholdErr ? [...extraErrors, thresholdErr] : extraErrors;
   return {
     step,
-    status: (extraErrors.length + failedCalls.length) > 0 ? 'FAILED' : 'PASSED',
+    status: (allErrors.length + failedCalls.length) > 0 ? 'FAILED' : 'PASSED',
     startUrl,
     endUrl,
     timestamp: new Date().toISOString(),
     apiCalls,
-    errors: extraErrors,
+    errors: allErrors,
+    ...(loadMs !== undefined ? { loadMs } : {}),
   };
 }
 
@@ -293,18 +300,20 @@ test.describe(`Persona Views – tab validation › ${user.label}`, () => {
           ctx.value = `Leadership · ${persona.label}`;
           const startUrl = page.url();
           const stepErrors: string[] = [];
+          let loadMs: number | undefined;
 
           try {
             await dismissSharePopup(page);
             await persona.locator.scrollIntoViewIfNeeded();
             await persona.locator.click();
-            await waitForVisualForgeApiSettle(page);
+            loadMs = await waitForVisualForgeApiSettle(page);
+            console.log(`  ⏱ Leadership › ${persona.label}: ${loadMs}ms`);
           } catch (e) {
             stepErrors.push((e as Error).message);
           }
 
           const stepCalls = getStepApiCalls(allApiCalls, ctx.value);
-          reportEntries.push(buildEntry(`TC-4 · Leadership › ${persona.label}`, startUrl, page.url(), stepCalls, stepErrors));
+          reportEntries.push(buildEntry(`TC-4 · Leadership › ${persona.label}`, startUrl, page.url(), stepCalls, stepErrors, loadMs));
           logStep(`Leadership › ${persona.label}`, stepErrors, stepCalls);
         }
       }
@@ -321,11 +330,13 @@ test.describe(`Persona Views – tab validation › ${user.label}`, () => {
           reportEntries.push(buildEntry('TC-5 · Switch to Persona tier', startUrl, page.url(), [], stepErrors));
         } else {
           console.log(`\nSwitching to second tier: "${secondTier.label}"`);
+          let tierLoadMs: number | undefined;
           try {
             await dismissSharePopup(page);
             await secondTier.locator.scrollIntoViewIfNeeded();
             await secondTier.locator.click();
-            await waitForVisualForgeApiSettle(page);
+            tierLoadMs = await waitForVisualForgeApiSettle(page);
+            console.log(`  ⏱ Switch to "${secondTier.label}" tier: ${tierLoadMs}ms`);
             const selected = await secondTier.locator.getAttribute('aria-selected');
             if (selected !== 'true') {
               stepErrors.push(`"${secondTier.label}" tier tab not selected after click (aria-selected="${selected}")`);
@@ -335,7 +346,7 @@ test.describe(`Persona Views – tab validation › ${user.label}`, () => {
           }
 
           const switchCalls = getStepApiCalls(allApiCalls, ctx.value);
-          reportEntries.push(buildEntry(`TC-5 · Switch to "${secondTier.label}" tier`, startUrl, page.url(), switchCalls, stepErrors));
+          reportEntries.push(buildEntry(`TC-5 · Switch to "${secondTier.label}" tier`, startUrl, page.url(), switchCalls, stepErrors, tierLoadMs));
           logStep(`Switch to "${secondTier.label}" tier`, stepErrors, switchCalls);
         }
       }
@@ -357,18 +368,20 @@ test.describe(`Persona Views – tab validation › ${user.label}`, () => {
           ctx.value = `Persona · ${persona.label}`;
           const startUrl = page.url();
           const stepErrors: string[] = [];
+          let loadMs: number | undefined;
 
           try {
             await dismissSharePopup(page);
             await persona.locator.scrollIntoViewIfNeeded();
             await persona.locator.click();
-            await waitForVisualForgeApiSettle(page);
+            loadMs = await waitForVisualForgeApiSettle(page);
+            console.log(`  ⏱ Persona › ${persona.label}: ${loadMs}ms`);
           } catch (e) {
             stepErrors.push((e as Error).message);
           }
 
           const stepCalls = getStepApiCalls(allApiCalls, ctx.value);
-          reportEntries.push(buildEntry(`TC-6 · Persona › ${persona.label}`, startUrl, page.url(), stepCalls, stepErrors));
+          reportEntries.push(buildEntry(`TC-6 · Persona › ${persona.label}`, startUrl, page.url(), stepCalls, stepErrors, loadMs));
           logStep(`Persona › ${persona.label}`, stepErrors, stepCalls);
         }
       }

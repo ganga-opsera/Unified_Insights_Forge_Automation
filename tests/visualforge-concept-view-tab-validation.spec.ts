@@ -23,6 +23,7 @@ import {
 } from './utils/visualforge-env';
 import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
+  LOAD_TIME_THRESHOLD_MS,
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
   waitForVisualForgePageLoad,
@@ -193,17 +194,23 @@ function buildEntry(
   startUrl: string,
   endUrl: string,
   apiCalls: VisualForgeApiCall[],
-  extraErrors: string[] = []
+  extraErrors: string[] = [],
+  loadMs?: number
 ): VisualForgeNavigationReportEntry {
   const failedCalls = apiCalls.filter(c => c.status >= 400);
+  const thresholdErr = loadMs !== undefined && loadMs > LOAD_TIME_THRESHOLD_MS
+    ? `⏱ Load time ${loadMs.toLocaleString()}ms exceeds 10s threshold`
+    : undefined;
+  const allErrors = thresholdErr ? [...extraErrors, thresholdErr] : extraErrors;
   return {
     step,
-    status: (extraErrors.length + failedCalls.length) > 0 ? 'FAILED' : 'PASSED',
+    status: (allErrors.length + failedCalls.length) > 0 ? 'FAILED' : 'PASSED',
     startUrl,
     endUrl,
     timestamp: new Date().toISOString(),
     apiCalls,
-    errors: extraErrors
+    errors: allErrors,
+    ...(loadMs !== undefined ? { loadMs } : {})
   };
 }
 
@@ -308,12 +315,14 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
           ctx.value = `Inner Loop · ${concept.label}`;
           const startUrl = page.url();
           const stepErrors: string[] = [];
+          let loadMs: number | undefined;
 
           try {
             await dismissSharePopup(page);
             await concept.locator.scrollIntoViewIfNeeded();
             await concept.locator.click();
-            await waitForVisualForgeApiSettle(page);
+            loadMs = await waitForVisualForgeApiSettle(page);
+            console.log(`  ⏱ Inner Loop › ${concept.label}: ${loadMs}ms`);
           } catch (e) {
             stepErrors.push((e as Error).message);
           }
@@ -321,7 +330,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
           const stepCalls = getStepApiCalls(allApiCalls, ctx.value);
           reportEntries.push(buildEntry(
             `TC-4 · Inner Loop › ${concept.label}`,
-            startUrl, page.url(), stepCalls, stepErrors
+            startUrl, page.url(), stepCalls, stepErrors, loadMs
           ));
           logStep(`Inner Loop › ${concept.label}`, stepErrors, stepCalls);
 
@@ -333,12 +342,14 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
               ctx.value = `${concept.label} sub-tab · ${subTab.label}`;
               const subStartUrl = page.url();
               const subErrors: string[] = [];
+              let subLoadMs: number | undefined;
 
               try {
                 await dismissSharePopup(page);
                 await subTab.locator.scrollIntoViewIfNeeded();
                 await subTab.locator.click();
-                await waitForVisualForgeApiSettle(page);
+                subLoadMs = await waitForVisualForgeApiSettle(page);
+                console.log(`  ⏱ ${concept.label} › ${subTab.label}: ${subLoadMs}ms`);
               } catch (e) {
                 subErrors.push((e as Error).message);
               }
@@ -346,7 +357,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
               const subCalls = getStepApiCalls(allApiCalls, ctx.value);
               reportEntries.push(buildEntry(
                 `TC-4a · ${concept.label} › ${subTab.label}`,
-                subStartUrl, page.url(), subCalls, subErrors
+                subStartUrl, page.url(), subCalls, subErrors, subLoadMs
               ));
               logStep(`  ${concept.label} › ${subTab.label}`, subErrors, subCalls);
             }
@@ -360,12 +371,14 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
         const startUrl = page.url();
         const stepErrors: string[] = [];
 
+        let outerSwitchLoadMs: number | undefined;
         try {
           await dismissSharePopup(page);
           const outerTab = nav.getByTestId(LOOP_OUTER_TESTID);
           await expect(outerTab).toBeVisible({ timeout: 10_000 });
           await outerTab.click();
-          await waitForVisualForgeApiSettle(page);
+          outerSwitchLoadMs = await waitForVisualForgeApiSettle(page);
+          console.log(`  ⏱ Switch to Outer Loop: ${outerSwitchLoadMs}ms`);
           const selected = await outerTab.getAttribute('aria-selected');
           if (selected !== 'true') {
             stepErrors.push(`Outer Loop tab not selected after click (aria-selected="${selected}")`);
@@ -375,7 +388,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
         }
 
         const switchCalls = getStepApiCalls(allApiCalls, ctx.value);
-        reportEntries.push(buildEntry('TC-5 · Switch to "Outer Loop" group tab', startUrl, page.url(), switchCalls, stepErrors));
+        reportEntries.push(buildEntry('TC-5 · Switch to "Outer Loop" group tab', startUrl, page.url(), switchCalls, stepErrors, outerSwitchLoadMs));
         logStep('Outer Loop switch', stepErrors, switchCalls);
       }
 
@@ -396,12 +409,14 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
           ctx.value = `Outer Loop · ${concept.label}`;
           const startUrl = page.url();
           const stepErrors: string[] = [];
+          let loadMs: number | undefined;
 
           try {
             await dismissSharePopup(page);
             await concept.locator.scrollIntoViewIfNeeded();
             await concept.locator.click();
-            await waitForVisualForgeApiSettle(page);
+            loadMs = await waitForVisualForgeApiSettle(page);
+            console.log(`  ⏱ Outer Loop › ${concept.label}: ${loadMs}ms`);
           } catch (e) {
             stepErrors.push((e as Error).message);
           }
@@ -409,7 +424,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
           const stepCalls = getStepApiCalls(allApiCalls, ctx.value);
           reportEntries.push(buildEntry(
             `TC-6 · Outer Loop › ${concept.label}`,
-            startUrl, page.url(), stepCalls, stepErrors
+            startUrl, page.url(), stepCalls, stepErrors, loadMs
           ));
           logStep(`Outer Loop › ${concept.label}`, stepErrors, stepCalls);
 
@@ -421,12 +436,14 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
               ctx.value = `${concept.label} sub-tab · ${subTab.label}`;
               const subStartUrl = page.url();
               const subErrors: string[] = [];
+              let subLoadMs: number | undefined;
 
               try {
                 await dismissSharePopup(page);
                 await subTab.locator.scrollIntoViewIfNeeded();
                 await subTab.locator.click();
-                await waitForVisualForgeApiSettle(page);
+                subLoadMs = await waitForVisualForgeApiSettle(page);
+                console.log(`  ⏱ ${concept.label} › ${subTab.label}: ${subLoadMs}ms`);
               } catch (e) {
                 subErrors.push((e as Error).message);
               }
@@ -434,7 +451,7 @@ test.describe(`Concept Views – tab validation › ${user.label}`, () => {
               const subCalls = getStepApiCalls(allApiCalls, ctx.value);
               reportEntries.push(buildEntry(
                 `TC-6a · ${concept.label} › ${subTab.label}`,
-                subStartUrl, page.url(), subCalls, subErrors
+                subStartUrl, page.url(), subCalls, subErrors, subLoadMs
               ));
               logStep(`  ${concept.label} › ${subTab.label}`, subErrors, subCalls);
             }
