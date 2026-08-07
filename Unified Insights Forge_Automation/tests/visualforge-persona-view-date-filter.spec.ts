@@ -6,6 +6,7 @@ import {
 } from './utils/visualforge-env';
 import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
+  LOAD_TIME_THRESHOLD_MS,
   waitForVisualForgeApiSettle,
   waitForVisualForgePageLoad,
   writeVisualForgePersonaDateFilterReport,
@@ -152,12 +153,16 @@ async function loginAndGoToPersonaViews(page: Page, email: string, password: str
 // Report helpers
 // ---------------------------------------------------------------------------
 
-function passed(step: string, endUrl: string, notes: string[] = []): VisualForgeNavigationReportEntry {
-  return { step, status: 'PASSED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors: notes };
+function passed(step: string, endUrl: string, notes: string[] = [], loadMs?: number): VisualForgeNavigationReportEntry {
+  const thresholdErr = loadMs !== undefined && loadMs > LOAD_TIME_THRESHOLD_MS
+    ? `⏱ Load time ${loadMs.toLocaleString()}ms exceeds 10s threshold` : undefined;
+  return { step, status: thresholdErr ? 'FAILED' : 'PASSED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors: thresholdErr ? [...notes, thresholdErr] : notes, ...(loadMs !== undefined ? { loadMs } : {}) };
 }
 
-function failed(step: string, endUrl: string, errors: string[]): VisualForgeNavigationReportEntry {
-  return { step, status: 'FAILED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors };
+function failed(step: string, endUrl: string, errors: string[], loadMs?: number): VisualForgeNavigationReportEntry {
+  const thresholdErr = loadMs !== undefined && loadMs > LOAD_TIME_THRESHOLD_MS
+    ? `⏱ Load time ${loadMs.toLocaleString()}ms exceeds 10s threshold` : undefined;
+  return { step, status: 'FAILED', startUrl: '', endUrl, timestamp: new Date().toISOString(), apiCalls: [], errors: thresholdErr ? [...errors, thresholdErr] : errors, ...(loadMs !== undefined ? { loadMs } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -493,12 +498,13 @@ test.describe(`Persona Views – date filter › ${user.label}`, () => {
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs30 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 30 days" settled in ${loadMs30}ms`);
       pageUrl = page.url();
       reportEntries.push(
         errors.length
-          ? failed('Selected "Last 30 days" from dropdown', pageUrl, errors)
-          : passed('Selected "Last 30 days" from dropdown', pageUrl)
+          ? failed('Selected "Last 30 days" from dropdown', pageUrl, errors, loadMs30)
+          : passed('Selected "Last 30 days" from dropdown', pageUrl, [], loadMs30)
       );
     }
 
@@ -651,9 +657,10 @@ test.describe(`Persona Views – date filter › ${user.label}`, () => {
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs60 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 60 days" settled in ${loadMs60}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 60 days"', pageUrl, errors) : passed('Selected "Last 60 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 60 days"', pageUrl, errors, loadMs60) : passed('Selected "Last 60 days"', pageUrl, [], loadMs60));
     }
 
     {
@@ -713,9 +720,10 @@ test.describe(`Persona Views – date filter › ${user.label}`, () => {
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs180 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 180 days" settled in ${loadMs180}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 180 days"', pageUrl, errors) : passed('Selected "Last 180 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 180 days"', pageUrl, errors, loadMs180) : passed('Selected "Last 180 days"', pageUrl, [], loadMs180));
     }
 
     {
@@ -775,9 +783,10 @@ test.describe(`Persona Views – date filter › ${user.label}`, () => {
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMs270 = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "Last 270 days" settled in ${loadMs270}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "Last 270 days"', pageUrl, errors) : passed('Selected "Last 270 days"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "Last 270 days"', pageUrl, errors, loadMs270) : passed('Selected "Last 270 days"', pageUrl, [], loadMs270));
     }
 
     {
@@ -837,9 +846,10 @@ test.describe(`Persona Views – date filter › ${user.label}`, () => {
       } catch (e) {
         errors.push((e as Error).message);
       }
-      await waitForVisualForgeApiSettle(page);
+      const loadMsMonth = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Selected "This Month" settled in ${loadMsMonth}ms`);
       pageUrl = page.url();
-      reportEntries.push(errors.length ? failed('Selected "This Month"', pageUrl, errors) : passed('Selected "This Month"', pageUrl));
+      reportEntries.push(errors.length ? failed('Selected "This Month"', pageUrl, errors, loadMsMonth) : passed('Selected "This Month"', pageUrl, [], loadMsMonth));
     }
 
     {
@@ -902,11 +912,13 @@ test.describe(`Persona Views – date filter › ${user.label}`, () => {
       const startUrl = page.url();
       const stepErrors: string[] = [];
 
+      let pillLoadMs: number | undefined;
       try {
         await pillLocator.scrollIntoViewIfNeeded();
         dateInterceptor.reset();
         await pillLocator.click();
-        await waitForVisualForgeApiSettle(page);
+        pillLoadMs = await waitForVisualForgeApiSettle(page);
+        console.log(`  ⏱ ${stepPrefix} › ${pillLabel}: ${pillLoadMs}ms`);
       } catch (e) {
         stepErrors.push((e as Error).message);
       }
@@ -931,8 +943,8 @@ test.describe(`Persona Views – date filter › ${user.label}`, () => {
 
       reportEntries.push(
         allErrors.length
-          ? failed(`${stepPrefix} › ${pillLabel}`, pageUrl, [...allErrors, ...allNotes])
-          : passed(`${stepPrefix} › ${pillLabel}`, pageUrl, allNotes)
+          ? failed(`${stepPrefix} › ${pillLabel}`, pageUrl, [...allErrors, ...allNotes], pillLoadMs)
+          : passed(`${stepPrefix} › ${pillLabel}`, pageUrl, allNotes, pillLoadMs)
       );
 
       const status = allErrors.length ? '✘' : '✓';

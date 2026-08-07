@@ -20,6 +20,9 @@ export type VisualForgeNavigationReportEntry = {
   timestamp: string;
   apiCalls: VisualForgeApiCall[];
   errors: string[];
+  /** Wall-clock ms from action trigger to page/API fully settled. Captured via
+   *  the return value of waitForVisualForgeApiSettle / waitForVisualForgePageLoad. */
+  loadMs?: number;
 };
 
 type ApiMonitorContext = {
@@ -30,6 +33,9 @@ type VisualForgeReportOptions = {
   title: string;
   subtitle: string;
 };
+
+/** Any page or API settle that takes longer than this is marked as FAILED. */
+export const LOAD_TIME_THRESHOLD_MS = 10_000;
 
 const STATIC_ASSET_PATTERN = /\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|map)(\?|$)/i;
 
@@ -46,7 +52,9 @@ export function resolveVisualForgeReportsDir() {
 export function buildVisualForgeReportPath(reportName: string) {
   const reportsDir = resolveVisualForgeReportsDir();
   ensureDir(reportsDir);
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  // Always stamp in IST (UTC+5:30) so filenames are human-readable — never overwrite
+  const nowIst = new Date(Date.now() + (5.5 * 60 * 60 * 1000));
+  const stamp  = nowIst.toISOString().slice(0, 19).replace(/[T:]/g, (c) => c === 'T' ? 'T' : '-') + '-IST';
 
   return path.join(reportsDir, `${reportName}-${stamp}.html`);
 }
@@ -87,16 +95,23 @@ export function setupVisualForgeApiMonitoring(
   });
 }
 
-export async function waitForVisualForgePageLoad(page: Page) {
+/** Waits for the page to fully load and returns the elapsed time in ms.
+ *  Callers that don't need the timing can safely ignore the return value. */
+export async function waitForVisualForgePageLoad(page: Page): Promise<number> {
+  const t0 = Date.now();
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
   await page.waitForTimeout(3_000);
   await waitForLoadingIndicators(page);
   await page.waitForTimeout(3_000);
   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   await page.waitForTimeout(2_000);
+  return Date.now() - t0;
 }
 
-export async function waitForVisualForgeApiSettle(page: Page) {
+/** Waits for in-flight API calls and loading indicators to settle, then returns
+ *  the elapsed time in ms. Callers that don't need the timing can ignore it. */
+export async function waitForVisualForgeApiSettle(page: Page): Promise<number> {
+  const t0 = Date.now();
   await page.waitForLoadState('domcontentloaded').catch(() => {});
   await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
   await page.waitForTimeout(3_000);
@@ -104,6 +119,7 @@ export async function waitForVisualForgeApiSettle(page: Page) {
   await page.waitForTimeout(2_000);
   await waitForLoadingIndicators(page);
   await page.waitForTimeout(2_000);
+  return Date.now() - t0;
 }
 
 export function generateVisualForgeNavigationReport(
@@ -119,6 +135,26 @@ export function generateVisualForgeNavigationReport(
   const apiCalls = entries.flatMap(entry => entry.apiCalls);
   const failedApiCalls = apiCalls.filter(call => call.status >= 400);
   const overallStatus = failed === 0 ? 'PASSED' : 'FAILED';
+
+  // Load-time summary across all entries that have loadMs
+  const timedEntries = entries.filter(e => e.loadMs !== undefined);
+  const avgLoadMs = timedEntries.length
+    ? Math.round(timedEntries.reduce((s, e) => s + e.loadMs!, 0) / timedEntries.length)
+    : 0;
+  const slowestEntry = timedEntries.length
+    ? timedEntries.reduce((a, b) => (a.loadMs! > b.loadMs! ? a : b))
+    : null;
+
+  function loadClass(ms: number) {
+    if (ms < 5_000)  return 'load-fast';
+    if (ms < 10_000) return 'load-ok';
+    return 'load-slow';
+  }
+  function loadLabel(ms: number) {
+    if (ms < 5_000)  return '✅ Fast';
+    if (ms < 10_000) return '⚠️ Acceptable';
+    return '🔴 Slow';
+  }
 
   const rows = entries.map((entry, index) => {
     const failedCalls = entry.apiCalls.filter(call => call.status >= 400);
@@ -138,6 +174,10 @@ export function generateVisualForgeNavigationReport(
       ...failedCalls.map(call => `${call.method} ${call.status} ${call.url}`)
     ];
 
+    const loadTimeHtml = entry.loadMs !== undefined
+      ? `<div><strong>⏱ Load Time:</strong><span class="${loadClass(entry.loadMs)}">${entry.loadMs.toLocaleString()}ms &nbsp;${loadLabel(entry.loadMs)}</span></div>`
+      : '';
+
     return `
       <section class="test-card ${entry.status.toLowerCase()}" id="step-${index + 1}">
         <div class="test-card-header">
@@ -149,6 +189,7 @@ export function generateVisualForgeNavigationReport(
           <div><strong>End URL:</strong><span>${escapeHtml(entry.endUrl || 'N/A')}</span></div>
           <div><strong>Timestamp:</strong><span>${escapeHtml(entry.timestamp)}</span></div>
           <div><strong>API Calls:</strong><span>${entry.apiCalls.length} total, ${failedCalls.length} failed</span></div>
+          ${loadTimeHtml}
         </div>
         ${errors.length ? `
           <div class="error-box">
@@ -188,7 +229,10 @@ export function generateVisualForgeNavigationReport(
     .header { padding: 36px 40px; color: #fff; background: linear-gradient(135deg, #4f46e5, #2f1f55); }
     .header h1 { margin: 0 0 8px; font-size: 34px; }
     .header p { margin: 0; opacity: 0.9; }
-    .summary { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 16px; padding: 24px 40px; background: #fff; box-shadow: 0 4px 20px rgba(31, 41, 55, 0.08); }
+    .summary { display: grid; grid-template-columns: repeat(7, minmax(110px, 1fr)); gap: 16px; padding: 24px 40px; background: #fff; box-shadow: 0 4px 20px rgba(31, 41, 55, 0.08); }
+    .load-fast  { color: #15803d; font-weight: 600; }
+    .load-ok    { color: #b45309; font-weight: 600; }
+    .load-slow  { color: #b91c1c; font-weight: 600; }
     .summary-card { padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e5e7eb; }
     .summary-card strong { display: block; font-size: 28px; }
     .status-passed { color: #15803d; }
@@ -231,6 +275,8 @@ export function generateVisualForgeNavigationReport(
     <div class="summary-card"><span>Passed</span><strong class="status-passed">${passed}</strong></div>
     <div class="summary-card"><span>Failed</span><strong class="status-failed">${failed}</strong></div>
     <div class="summary-card"><span>4xx/5xx APIs</span><strong class="${failedApiCalls.length ? 'status-failed' : 'status-passed'}">${failedApiCalls.length}</strong></div>
+    <div class="summary-card"><span>⏱ Avg Load Time</span><strong class="${avgLoadMs > 0 ? loadClass(avgLoadMs) : ''}">${avgLoadMs > 0 ? avgLoadMs.toLocaleString() + 'ms' : 'N/A'}</strong></div>
+    <div class="summary-card"><span>⏱ Slowest Step</span><strong class="${slowestEntry ? loadClass(slowestEntry.loadMs!) : ''}">${slowestEntry ? slowestEntry.loadMs!.toLocaleString() + 'ms' : 'N/A'}</strong></div>
   </section>
   <main>${rows}</main>
 </body>

@@ -5,6 +5,7 @@ import {
 } from './utils/visualforge-env';
 import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
 import {
+  LOAD_TIME_THRESHOLD_MS,
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
   waitForVisualForgePageLoad,
@@ -47,9 +48,9 @@ async function loginToVisualForge(page: Page, email: string, password: string) {
   return Date.now() - landingLoadStartedAt;
 }
 
-async function clickNavigationTarget(page: Page, label: string, locator: Locator) {
+async function clickNavigationTarget(page: Page, label: string, locator: Locator): Promise<number> {
   await locator.click({ timeout: 10_000 });
-  await waitForVisualForgeApiSettle(page);
+  const loadMs = await waitForVisualForgeApiSettle(page);
 
   if (label === 'Dashboards') {
     const sidebar = page.getByRole('complementary', { name: 'Primary' });
@@ -60,6 +61,8 @@ async function clickNavigationTarget(page: Page, label: string, locator: Locator
       await expect(personaViewsLink).toBeVisible();
     }
   }
+
+  return loadMs;
 }
 
 function getApiCallsForStep(apiCalls: VisualForgeApiCall[], step: string) {
@@ -71,18 +74,24 @@ function buildReportEntry(
   startUrl: string,
   endUrl: string,
   apiCalls: VisualForgeApiCall[],
-  errors: string[] = []
+  errors: string[] = [],
+  loadMs?: number
 ): VisualForgeNavigationReportEntry {
   const failedApiCalls = apiCalls.filter(call => call.status >= 400);
+  const thresholdErr = loadMs !== undefined && loadMs > LOAD_TIME_THRESHOLD_MS
+    ? `⏱ Load time ${loadMs.toLocaleString()}ms exceeds 10s threshold`
+    : undefined;
+  const allErrors = thresholdErr ? [...errors, thresholdErr] : errors;
 
   return {
     step,
-    status: errors.length || failedApiCalls.length ? 'FAILED' : 'PASSED',
+    status: allErrors.length || failedApiCalls.length ? 'FAILED' : 'PASSED',
     startUrl,
     endUrl,
     timestamp: new Date().toISOString(),
     apiCalls,
-    errors
+    errors: allErrors,
+    ...(loadMs !== undefined ? { loadMs } : {})
   };
 }
 
@@ -107,13 +116,14 @@ test.describe(`VisualForge side navigation › ${user.label}`, () => {
     console.log(`Landing page load time after login: ${landingLoadTimeMs}ms`);
 
     reportEntries.push({
-      step: `Landing page load time (${landingLoadTimeMs}ms)`,
+      step: `Landing page after login`,
       status: 'PASSED',
       startUrl: buildPortalLoginUrl(),
       endUrl: page.url(),
       timestamp: new Date().toISOString(),
       apiCalls: [],
-      errors: []
+      errors: [],
+      loadMs: landingLoadTimeMs
     });
 
     await waitForVisualForgeApiSettle(page);
@@ -138,9 +148,11 @@ test.describe(`VisualForge side navigation › ${user.label}`, () => {
       currentContext.value = target.label;
       const startUrl = page.url();
       const stepErrors: string[] = [];
+      let loadMs: number | undefined;
 
       try {
-        await clickNavigationTarget(page, target.label, target.locator);
+        loadMs = await clickNavigationTarget(page, target.label, target.locator);
+        console.log(`  ⏱ ${target.label}: ${loadMs}ms`);
       } catch (error) {
         stepErrors.push((error as Error).message);
       }
@@ -151,18 +163,21 @@ test.describe(`VisualForge side navigation › ${user.label}`, () => {
         startUrl,
         page.url(),
         stepApiCalls,
-        stepErrors
+        stepErrors,
+        loadMs
       ));
     }
 
     currentContext.value = 'Documentation expand';
     let startUrl = page.url();
     let stepErrors: string[] = [];
+    let loadMs: number | undefined;
     const documentationButton = sidebar.getByRole('button', { name: 'Documentation' });
     try {
       await documentationButton.click({ timeout: 10_000 });
       await expect(sidebar.getByRole('link', { name: 'Getting Started' })).toBeVisible();
-      await waitForVisualForgeApiSettle(page);
+      loadMs = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Documentation expand: ${loadMs}ms`);
     } catch (error) {
       stepErrors.push((error as Error).message);
     }
@@ -171,15 +186,18 @@ test.describe(`VisualForge side navigation › ${user.label}`, () => {
       startUrl,
       page.url(),
       getApiCallsForStep(apiCalls, 'Documentation expand'),
-      stepErrors
+      stepErrors,
+      loadMs
     ));
 
     currentContext.value = 'Documentation link';
     startUrl = page.url();
     stepErrors = [];
+    loadMs = undefined;
     try {
       await sidebar.getByRole('link', { name: 'Getting Started' }).click({ timeout: 10_000 });
-      await waitForVisualForgeApiSettle(page);
+      loadMs = await waitForVisualForgeApiSettle(page);
+      console.log(`  ⏱ Documentation link: ${loadMs}ms`);
     } catch (error) {
       stepErrors.push((error as Error).message);
     }
@@ -188,7 +206,8 @@ test.describe(`VisualForge side navigation › ${user.label}`, () => {
       startUrl,
       page.url(),
       getApiCallsForStep(apiCalls, 'Documentation link'),
-      stepErrors
+      stepErrors,
+      loadMs
     ));
 
     // Sign out removed — portal Unified Insights uses profile menu, not a sidebar Sign out button
