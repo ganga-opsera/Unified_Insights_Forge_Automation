@@ -1,0 +1,22 @@
+node_modules/
+playwright-report/
+test-results/
+reports/
+.env
+.DS_Store
+reports/.run-token.json
+
+# Security scan raw output (may contain live secrets — never commit)
+gitleaks-report.json
+gitleaks-stderr.txt
+grype-report.json
+grype-stderr.txt
+semgrep-report.json
+semgrep-stderr.txt
+checkov-report.json
+checkov-stderr.txt
+hadolint-report.json
+hadolint-stderr.txt
+npm-audit.json
+npm-audit-stderr.txt
+package-leakage-report.json

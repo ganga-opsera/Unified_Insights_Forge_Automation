@@ -1,22 +1,21 @@
-node_modules/
-playwright-report/
-test-results/
-reports/
-.env
-.DS_Store
-reports/.run-token.json
+# Forge-managed local artifacts (never commit)
+.forge-commit-ready
+.forge/project-id
+.cursor/hooks.json
+.cursor/hooks/
+.cursor/rules/forge-workflow.mdc
 
-# Security scan raw output (may contain live secrets — never commit)
-gitleaks-report.json
-gitleaks-stderr.txt
-grype-report.json
-grype-stderr.txt
-semgrep-report.json
-semgrep-stderr.txt
-checkov-report.json
-checkov-stderr.txt
-hadolint-report.json
-hadolint-stderr.txt
-npm-audit.json
-npm-audit-stderr.txt
-package-leakage-report.json
+# OS / IDE
+.DS_Store
+.cursor/settings.json
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Screenshots at root (test artifacts)
+*.png
+
+# Separate repos (visualforge has its own .git)
+visualforge/
