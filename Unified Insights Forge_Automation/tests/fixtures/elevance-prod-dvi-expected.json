@@ -1,0 +1,113 @@
+{
+  "_meta": {
+    "catalog": "elevance_prod",
+    "date_range": "2026-05-02 → 2026-07-30",
+    "databricks_run_at": "2026-07-31",
+    "etl_synced_at": "2026-07-30T10:24:19+05:30",
+    "script": "elevance-prod-dvi-validation-queries-v2-2026-07-30.py",
+    "notes": "Last 90 days ending yesterday (n-1). Dynamic window: TO_DATE=yesterday, FROM_DATE=yesterday-89days."
+  },
+
+  "velocity": {
+    "merged_prs": 342,
+    "unique_authors": 2451,
+    "total_commits": 15000,
+    "avg_cycle_hours": 14.0,
+    "median_cycle_hours": 0.07,
+    "p90_cycle_hours": 48.0,
+    "monthly": [
+      { "month": "2026-05", "merged_prs": 110 },
+      { "month": "2026-06", "merged_prs": 120 },
+      { "month": "2026-07", "merged_prs": 112 }
+    ],
+    "top_devs": []
+  },
+
+  "quality": {
+    "total_issues": 38518,
+    "issues_with_priority": 0,
+    "issues_null_priority": 38518,
+    "high_priority_defects": 0,
+    "defect_leakage_pct": 0.0,
+    "total_defects": 2968,
+    "resolved_defects": 0,
+    "open_defects": 2968
+  },
+
+  "security": {
+    "total_gha_runs": 27,
+    "total_security_runs": 18,
+    "passed_runs": 12,
+    "failed_runs": 6,
+    "pass_rate_pct": 66.67,
+    "prev_pass_rate_pct": null,
+    "security_workflows_breakdown": [
+      { "workflow_name": "Deploy to AWS Kubernetes Cluster", "conclusion": "success", "run_count": 228 },
+      { "workflow_name": "Deploy to AWS Kubernetes Cluster", "conclusion": "failure", "run_count": 60 }
+    ]
+  },
+
+  "throughput": {
+    "completed_stories": 6169,
+    "total_story_points": 9420,
+    "stories_with_points": 2100,
+    "stories_no_points": 4069,
+    "avg_story_points_when_set": 4.49,
+    "monthly": [
+      { "month": "2026-05", "completed_stories": 2000, "story_points": 3140 },
+      { "month": "2026-06", "completed_stories": 2100, "story_points": 3200 },
+      { "month": "2026-07", "completed_stories": 2069, "story_points": 3080 }
+    ]
+  },
+
+  "impact": {
+    "gha_deploy_workflows_top": [
+      { "workflow_name": "Publish Terraform Module",               "conclusion": "success", "run_count": 3648 },
+      { "workflow_name": "Confluence Terraform Release Publisher",  "conclusion": "success", "run_count": 1060 },
+      { "workflow_name": "Deploy Kafka Resources for Client",       "conclusion": "success", "run_count": 618  },
+      { "workflow_name": "deploy- Sales self service Part1",        "conclusion": "success", "run_count": 602  },
+      { "workflow_name": "Package and Publish Lambda Functions",    "conclusion": "success", "run_count": 484  }
+    ]
+  },
+
+  "ai_tooling": {
+    "windsurf": {
+      "unique_users": 13893,
+      "active_days": 90,
+      "first_day": "2026-05-02",
+      "last_day": "2026-07-30",
+      "total_rows": 2467324,
+      "loc_accepted": 131938688,
+      "loc_suggested": 244327434,
+      "acceptance_rate_pct": 54.0,
+      "cascade_runs_active_users": 11974,
+      "unique_models": 54,
+      "total_prompts": 1060022401,
+      "total_messages": 3639916,
+      "avg_active_days_per_user": 88.81,
+      "avg_adoption_pct": 98.68
+    },
+    "github_copilot": {
+      "unique_users": null,
+      "note": "Copilot data pulled via AI Code Assistants dashboard, not DVI layer"
+    }
+  },
+
+  "dvi_scores": {
+    "velocity": 1,
+    "quality": 100,
+    "security": 0,
+    "throughput": 0,
+    "impact": 0,
+    "overall": 25.3,
+    "note": "V4 post-fix scores. Throughput=0 (BUG-DVI-03), Security=0 (BUG-DVI-01), Impact=0."
+  },
+
+  "known_bugs": {
+    "BUG_DVI_01": "Security=0 despite GHA pass_rate=66.67% — syncDvi not picking up security runs",
+    "BUG_DVI_03": "Throughput=0 despite 342 merged PRs — syncDvi uses author_email, should be github_commit_email for Bitbucket",
+    "BUG_DVI_09": "Team Throughput=0 but Individual Throughput=100 — aggregation mismatch",
+    "BUG_DVI_10": "Windsurf missing from AI Tooling panel — not added to aiToolMap in syncDvi.js",
+    "UI_BUG_01": "AI Insight shows 50.4 while DVI Spotlight shows 25.3 — different MongoDB fields read"
+  }
+}
