@@ -71,11 +71,19 @@ export default defineConfig({
       use: sharedUse,
     },
 
+    // ── API Tests — headless API validation across all spec files in tests/api ─
+    {
+      name: 'api',
+      testDir: './tests/api',
+      use: sharedUse,
+    },
+
     // ── Default — all other tests (RBAC, tab nav, persona views, etc.) ──
     {
       name: 'chromium',
       testIgnore: [
         '**/data-validation/**',
+        '**/api/**',
         ...(shouldRunEtlFirst ? ['**/visualforge-etl-validation.spec.ts'] : []),
       ],
       use: sharedUse,

@@ -185,8 +185,21 @@ async function createIncognitoContext(browser: Browser): Promise<{ ctx: BrowserC
   });
   const page = await ctx.newPage();
 
-  // Force cache-busting on every request so we always get fresh data
+  // Force cache-busting on data/API requests only — exclude SSO/Okta redirects
+  // because adding Cache-Control headers to SAML POST responses breaks the OAuth state
   await page.route('**/*', async (route) => {
+    const url = route.request().url();
+    // Skip cache-busting for SSO/auth flows so Okta SAML redirect back to Opsera works
+    if (
+      url.includes('okta.com') ||
+      url.includes('/auth/callback') ||
+      url.includes('/saml') ||
+      url.includes('/sso') ||
+      route.request().method() === 'POST'
+    ) {
+      await route.continue();
+      return;
+    }
     const headers = {
       ...route.request().headers(),
       'Cache-Control': 'no-cache, no-store',
@@ -207,12 +220,34 @@ async function loginAndGoToPersonaViews(page: Page, email: string, password: str
   await emailInput.fill(email);
   await page.getByRole('button', { name: 'Next' }).click();
 
-  const pwInput = page.getByRole('textbox', { name: 'Password' });
-  await expect(pwInput).toBeVisible({ timeout: 15_000 });
-  await pwInput.fill(password);
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  // Diagnostic: wait 8s then capture what the portal shows for this email
+  await page.waitForTimeout(8_000);
+  await page.screenshot({ path: 'test-results/diag-after-next.png', fullPage: true });
+  const urlAfterNext = page.url();
+  console.log('[DIAG] URL after Next click:', urlAfterNext);
+  console.log('[DIAG] Page title:', await page.title());
 
-  await page.waitForLoadState('networkidle', { timeout: 40_000 }).catch(() => {});
+  const onOkta = urlAfterNext.includes('okta.com');
+
+  if (onOkta) {
+    // Okta SSO flow — fill password on Okta page and submit
+    const oktaPw = page.locator('#okta-signin-password');
+    await expect(oktaPw).toBeVisible({ timeout: 20_000 });
+    await oktaPw.fill(password);
+    const submitBtn = page.locator('input[type="submit"]').or(page.getByRole('button', { name: /sign in/i }));
+    await submitBtn.first().click({ timeout: 10_000 });
+    // After Okta submit, wait for the portal app URL (away from okta.com AND away from /login)
+    await page.waitForURL(/portal\.opsera\.io\/app/, { timeout: 120_000 }).catch(() => {});
+    await page.waitForLoadState('networkidle', { timeout: 40_000 }).catch(() => {});
+  } else {
+    // Standard Opsera portal password flow
+    const pwInput = page.getByRole('textbox', { name: 'Password' });
+    await expect(pwInput).toBeVisible({ timeout: 15_000 });
+    await pwInput.fill(password);
+    await page.getByRole('button', { name: 'Sign In' }).click();
+    await page.waitForLoadState('networkidle', { timeout: 40_000 }).catch(() => {});
+  }
+
   await navigateToUnifiedInsights(page);
 
   const sidebar = page.getByRole('complementary', { name: 'Primary' });
