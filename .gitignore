@@ -19,3 +19,14 @@
 
 # Separate repos (visualforge has its own .git)
 visualforge/
+
+# Validation reports — local only, never commit (may contain auth tokens + large embedded screenshots)
+reports/
+
+# Test artifacts
+test-results/
+playwright-report/
+
+# Temp / generated scripts
+aicc-kpi-*.json
+*.run-token.json

@@ -3,7 +3,7 @@ import {
   buildPortalLoginUrl,
   resolveTestUser
 } from './utils/visualforge-env';
-import { navigateToUnifiedInsights } from './utils/visualforge-login-utils';
+import { navigateToUnifiedInsights, performPortalSignIn } from './utils/visualforge-login-utils';
 import {
   LOAD_TIME_THRESHOLD_MS,
   setupVisualForgeApiMonitoring,
@@ -30,18 +30,8 @@ async function loginToVisualForge(page: Page, email: string, password: string) {
   await page.goto(buildPortalLoginUrl());
   await waitForVisualForgePageLoad(page);
 
-  await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
-  await page.getByRole('button', { name: 'Next' }).click();
-
-  const passwordInput = page.getByRole('textbox', { name: 'Password' });
-  await expect(passwordInput).toBeVisible();
-
-  await passwordInput.fill(password);
-
   const landingLoadStartedAt = Date.now();
-  await page.getByRole('button', { name: 'Sign In' }).click();
-
-  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+  await performPortalSignIn(page, email, password);
   await navigateToUnifiedInsights(page);
   await expect(page.getByRole('complementary', { name: 'Primary' })).toBeVisible();
 

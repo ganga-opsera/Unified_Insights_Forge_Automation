@@ -34,6 +34,7 @@ import {
   buildVisualForgeEntryUrl,
   resolveTestUser
 } from './utils/visualforge-env';
+import { performPortalSignIn } from './utils/visualforge-login-utils';
 import {
   setupVisualForgeApiMonitoring,
   waitForVisualForgeApiSettle,
@@ -82,14 +83,7 @@ async function loginAndGoToMappingStudio(page: Page, email: string, password: st
   await page.goto(buildVisualForgeEntryUrl());
   await waitForVisualForgePageLoad(page);
 
-  await page.getByRole('textbox', { name: 'Email Address' }).fill(email);
-  await page.getByRole('button', { name: 'Next' }).click();
-
-  const pwInput = page.getByRole('textbox', { name: 'Password' });
-  await expect(pwInput).toBeVisible({ timeout: 30_000 });
-  await pwInput.fill(password);
-  await page.getByRole('button', { name: 'Sign In' }).click();
-
+  await performPortalSignIn(page, email, password);
   await expect(page).toHaveURL(/\/app\//, { timeout: 60_000 });
   await waitForVisualForgePageLoad(page);
 

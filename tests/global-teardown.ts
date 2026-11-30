@@ -259,6 +259,14 @@ export default async function globalTeardown(): Promise<void> {
   const env      = (process.env.VISUAL_FORGE_ENV ?? 'test').toUpperCase();
   const reportsDir = path.resolve(__dirname, '../reports');
 
+  // ── Slack gate: only post when explicitly opted-in ─────────────────────────
+  // Run with SLACK_NOTIFY=true to send results to Slack.
+  // Without this flag, no messages or file uploads are sent — ever.
+  if (process.env.SLACK_NOTIFY !== 'true') {
+    console.log('Slack: skipped (set SLACK_NOTIFY=true to enable notifications)');
+    return;
+  }
+
   // ── 1. Webhook notification (summary text) ──────────────────────────────────
 
   if (!WEBHOOK_URL) {

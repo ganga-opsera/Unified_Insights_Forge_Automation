@@ -72,13 +72,33 @@ test.describe(`VisualForge login › ${user.label}`, () => {
       currentContext.value = 'Enter email and continue';
       stepStartUrl = page.url();
       stepErrors = [];
+      let loginFlow: 'direct' | 'sso' | 'none' = 'none';
       try {
-        await page.getByRole('textbox', { name: 'Email Address' }).fill(user.email);
-        await page.getByRole('button', { name: 'Next' }).click();
-        await waitForVisualForgeApiSettle(page);
+        // Click + pressSequentially ensures React controlled inputs pick up the value
+        const emailInput = page.locator('input[type="email"], input[placeholder*="Email"], input[name*="email"]')
+          .or(page.getByRole('textbox', { name: /email/i })).first();
+        await emailInput.click();
+        await emailInput.fill('');
+        await emailInput.pressSequentially(user.email, { delay: 30 });
 
-        const passwordInput = page.getByRole('textbox', { name: 'Password' });
-        await expect(passwordInput).toBeVisible();
+        await page.waitForTimeout(500);
+        await page.getByRole('button', { name: 'Next' }).click();
+
+        // Wait up to 20 s for either direct password field or SSO button
+        const passwordInput = page.locator('input[type="password"]').first();
+        const ssoLink       = page.locator('a, button').filter({ hasText: /click here to sign in/i }).first();
+        await Promise.race([
+          passwordInput.waitFor({ state: 'visible', timeout: 20_000 }),
+          ssoLink.waitFor({ state: 'visible', timeout: 20_000 }),
+        ]).catch(() => {});
+
+        if (await passwordInput.isVisible().catch(() => false)) {
+          loginFlow = 'direct';
+        } else if (await ssoLink.isVisible().catch(() => false)) {
+          loginFlow = 'sso';
+        } else {
+          throw new Error('Neither password field nor SSO button appeared after entering email');
+        }
       } catch (error) {
         stepErrors.push((error as Error).message);
       }
@@ -94,9 +114,37 @@ test.describe(`VisualForge login › ${user.label}`, () => {
       stepStartUrl = page.url();
       stepErrors = [];
       try {
-        const passwordInput = page.getByRole('textbox', { name: 'Password' });
-        await passwordInput.fill(user.password);
-        await page.getByRole('button', { name: 'Sign In' }).click();
+        if (loginFlow === 'direct') {
+          // Direct email/password login (UAT, PROD)
+          const passwordInput = page.locator('input[type="password"]').first();
+          await passwordInput.fill(user.password);
+          await page.getByRole('button', { name: 'Sign In' }).click();
+        } else if (loginFlow === 'sso') {
+          // SSO popup flow (test env — Okta via auth-dev.opsera.io)
+          // "Click here to sign in!" opens a new tab; we fill Okta creds and let popup close
+          const ssoLink = page.locator('a, button').filter({ hasText: /click here to sign in/i }).first();
+          const [popup] = await Promise.all([
+            page.context().waitForEvent('page', { timeout: 15_000 }),
+            ssoLink.click(),
+          ]);
+          await popup.waitForLoadState('domcontentloaded');
+
+          const userField = popup.locator('input[name="identifier"], input[type="text"]').first();
+          await expect(userField).toBeVisible({ timeout: 15_000 });
+          await userField.fill(user.email);
+
+          const pwdField = popup.locator('input[type="password"]').first();
+          await expect(pwdField).toBeVisible({ timeout: 10_000 });
+          await pwdField.fill(user.password);
+
+          const submitBtn = popup.locator('input[type="submit"], button[type="submit"]').first();
+          await submitBtn.click();
+
+          // Wait for Okta popup to close and auth token to be delivered to main tab
+          await popup.waitForEvent('close', { timeout: 30_000 }).catch(() => {});
+        } else {
+          throw new Error('Login flow not detected — cannot enter password');
+        }
 
         await expect(page.getByRole('textbox', { name: 'Email Address' })).not.toBeVisible({ timeout: 60_000 });
         await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});

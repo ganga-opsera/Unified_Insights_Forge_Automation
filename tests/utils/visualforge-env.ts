@@ -1,4 +1,4 @@
-export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'elevance' | 'honeywell' | 'adobe' | 'playground';
+export type VisualForgeEnvironment = 'test' | 'uat' | 'prod' | 'elevance' | 'honeywell' | 'adobe' | 'playground' | 'belcorp' | 'conduent';
 
 export type VisualForgeEnvConfig = {
   environment: VisualForgeEnvironment;
@@ -15,7 +15,9 @@ const ENVIRONMENT_URLS: Record<VisualForgeEnvironment, string> = {
   elevance:   'https://portal.opsera.io/unifiedinsights',
   honeywell:  'https://portal.honeywell-sandbox.opsera.io/unifiedinsights',
   adobe:      'https://portal.opsera.io/unifiedinsights',
-  playground: 'https://portal.opsera.io/unifiedinsights'
+  playground: 'https://portal.opsera.io/unifiedinsights',
+  belcorp:    'https://portal.opsera.io/unifiedinsights',
+  conduent:   'https://portal.opsera.io/unifiedinsights',
 };
 
 function parseBaseUrl(fullUrl: string) {
@@ -50,6 +52,8 @@ export function resolveVisualForgeEnvironment(): VisualForgeEnvironment {
   if (env === 'adobe')      return 'adobe';
   if (env === 'uat')        return 'uat';
   if (env === 'playground') return 'playground';
+  if (env === 'belcorp')    return 'belcorp';
+  if (env === 'conduent')   return 'conduent';
 
   return 'test';
 }

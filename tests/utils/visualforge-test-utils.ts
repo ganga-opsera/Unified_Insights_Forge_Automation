@@ -52,7 +52,9 @@ export function resolveVisualForgeReportsDir() {
 export function buildVisualForgeReportPath(reportName: string) {
   const reportsDir = resolveVisualForgeReportsDir();
   ensureDir(reportsDir);
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  // Always stamp in IST (UTC+5:30) so filenames are human-readable — never overwrite
+  const nowIst = new Date(Date.now() + (5.5 * 60 * 60 * 1000));
+  const stamp  = nowIst.toISOString().slice(0, 19).replace(/[T:]/g, (c) => c === 'T' ? 'T' : '-') + '-IST';
 
   return path.join(reportsDir, `${reportName}-${stamp}.html`);
 }

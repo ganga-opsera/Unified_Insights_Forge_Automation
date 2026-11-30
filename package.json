@@ -88,7 +88,9 @@
     "dotenv": "^17.4.2"
   },
   "dependencies": {
-    "@databricks/sql": "^1.16.0"
+    "@databricks/sql": "^1.17.0",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.0"
   },
   "overrides": {
     "thrift": "^0.23.0",
